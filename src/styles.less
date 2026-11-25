@@ -1,0 +1,172 @@
+@ink: #252724;
+@muted: #777970;
+@line: #d9d8d0;
+@paper: #fbfaf6;
+@accent: #e76f3f;
+@accent-dark: #b84a25;
+@soft: #eceae3;
+
+:root {
+  font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif;
+  color: @ink;
+  background: #f4f2ed;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: @ink;
+  --muted: @muted;
+  --line: @line;
+  --paper: @paper;
+  --accent: @accent;
+  --accent-dark: @accent-dark;
+  --soft: @soft;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 94% 6%, rgba(229, 218, 195, 0.55), transparent 27rem),
+    linear-gradient(145deg, #f8f7f2 0%, #f2f0e9 62%, #eeece4 100%);
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.app-shell {
+  width: min(1440px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 44px 30px;
+}
+
+.route-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: @muted;
+  font-size: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 82px;
+  border-bottom: 1px solid @line;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: @ink;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.brand-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: @paper;
+  background: @ink;
+  border-radius: 9px;
+}
+
+.brand-tag {
+  margin-left: 2px;
+  color: @muted;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 17px;
+  color: @muted;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  span {
+    color: @accent;
+    font-family: "SFMono-Regular", Consolas, monospace;
+  }
+}
+
+h1 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: clamp(36px, 4.6vw, 66px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.13;
+
+  em {
+    color: @accent;
+    font-style: normal;
+  }
+}
+
+.section-label {
+  margin: 0 0 7px;
+  color: @muted;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 940px) {
+  .app-shell {
+    padding: 0 24px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 0 16px 20px;
+  }
+
+  .topbar {
+    height: 65px;
+  }
+
+  .brand-tag {
+    display: none;
+  }
+
+  h1 {
+    font-size: clamp(33px, 10vw, 47px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
