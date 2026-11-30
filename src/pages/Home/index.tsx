@@ -34,7 +34,7 @@ function HomePage() {
           <br />
           <em>马上</em>开始。
         </h1>
-        <p>常用的小事，集中放在这里。所有工具均在浏览器本地完成处理。</p>
+        <p>常用的小事，集中放在这里。工具默认在浏览器本地处理，需要联网时会明确提示。</p>
       </section>
 
       <section className={styles.toolSection} aria-labelledby="tool-list-title">
@@ -66,7 +66,7 @@ function HomePage() {
 
       <footer className={styles.homeFooter}>
         <span>DAILY TOOLS</span>
-        <span>浏览器本地运行 · 数据不上传</span>
+        <span>本地优先 · 数据由你掌控</span>
       </footer>
     </main>
   );
