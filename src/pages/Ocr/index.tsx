@@ -39,7 +39,7 @@ function OcrPage() {
     height: number;
   } | null>(null);
   const [activeLine, setActiveLine] = useState(-1);
-  const [message, setMessage] = useState('首次使用，正在从 CDN 加载识别模型');
+  const [message, setMessage] = useState('正在加载识别模型，首次约 31 MB');
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [copiedLine, setCopiedLine] = useState(-1);
@@ -62,7 +62,24 @@ function OcrPage() {
     let timer = 0;
     const idleId = window.requestIdleCallback(() => {
       timer = window.setTimeout(() => {
-        prepareOcr()
+        prepareOcr((progress) => {
+          if (!alive) return;
+          if (progress.fromCache) {
+            setMessage('正在从本地缓存读取识别模型');
+            return;
+          }
+          if (!progress.total) {
+            setMessage('正在连接识别模型服务器');
+            return;
+          }
+          const percent = Math.min(
+            100,
+            Math.round((progress.loaded / progress.total) * 100),
+          );
+          setMessage(
+            `正在加载识别模型 ${String(percent)}%（${(progress.loaded / 1024 / 1024).toFixed(1)} MB）`,
+          );
+        })
           .then(() => {
             if (!alive) return;
             engineReady.current = true;
@@ -482,7 +499,7 @@ function OcrPage() {
                 </h3>
                 <p>
                   {status === 'loading'
-                    ? '首次使用需从 CDN 加载约 31 MB 模型，加载完成后可直接识别。'
+                    ? '首次使用需下载约 31 MB 模型，之后直接从本地缓存加载。'
                     : status === 'scanning'
                       ? '正在分析图片中的文字区域，请稍候。'
                       : status === 'done'

@@ -29,6 +29,118 @@ let paddleOcrPromise: Promise<PaddleOcrModule> | undefined;
 const ORT_WASM_BASE =
   'https://registry.npmmirror.com/onnxruntime-web/1.24.3/files/dist/';
 
+const MODEL_BASE =
+  'https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/';
+const DETECTION_MODEL_URL = `${MODEL_BASE}PP-OCRv6_small_det_onnx_infer.tar`;
+const RECOGNITION_MODEL_URL = `${MODEL_BASE}PP-OCRv6_small_rec_onnx_infer.tar`;
+
+// bcebos 不返回 Cache-Control，浏览器不会缓存这个 31MB 的模型包，每次进页面都要重下。
+// 这里自己把它写进 Cache Storage（固定 key），再用 blob URL 交给 worker 读取。
+// worker 与主线程同源，可以 fetch 主线程创建的 blob URL（已在 Chrome 验证）。
+const OCR_CACHE_NAME = 'daily-tools-ocr-models-v1';
+
+export interface OcrModelProgress {
+  loaded: number;
+  total: number;
+  fromCache: boolean;
+}
+
+type ProgressListener = (progress: OcrModelProgress) => void;
+type TarLoadState = { loaded: number; total: number; cached: boolean };
+
+const loadStates = new Map<string, TarLoadState>();
+let progressListener: ProgressListener | undefined;
+let lastNotifyAt = 0;
+
+function notifyProgress(force = false): void {
+  if (!progressListener) return;
+  const now = Date.now();
+  if (!force && now - lastNotifyAt < 200) return;
+  lastNotifyAt = now;
+  let loaded = 0;
+  let total = 0;
+  let cached = 0;
+  for (const state of loadStates.values()) {
+    loaded += state.loaded;
+    total += state.total;
+    if (state.cached) cached += 1;
+  }
+  progressListener({
+    loaded,
+    total,
+    fromCache: loadStates.size > 0 && cached === loadStates.size,
+  });
+}
+
+function cacheKeyFor(url: string): string {
+  const name = url.split('/').pop() ?? 'model.tar';
+  return new URL(`__ocr_models__/${name}`, `${window.location.origin}/`).href;
+}
+
+/** 下载模型包并缓存；返回可以直接 fetch 的 URL（命中缓存时是 blob URL）。 */
+async function prepareTar(url: string): Promise<string> {
+  const key = cacheKeyFor(url);
+  let cache: Cache | undefined;
+  try {
+    cache = await caches.open(OCR_CACHE_NAME);
+  } catch {
+    cache = undefined;
+  }
+
+  const cached = await cache?.match(key);
+  if (cached) {
+    const blob = await cached.blob();
+    loadStates.set(url, { loaded: blob.size, total: blob.size, cached: true });
+    notifyProgress(true);
+    return URL.createObjectURL(blob);
+  }
+
+  const response = await fetch(url);
+  if (!response.ok || !response.body) {
+    throw new Error(`识别模型下载失败（HTTP ${String(response.status)}）`);
+  }
+
+  const declared = Number(response.headers.get('content-length')) || 0;
+  loadStates.set(url, { loaded: 0, total: declared, cached: false });
+  notifyProgress(true);
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let loaded = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    loadStates.set(url, {
+      loaded,
+      total: declared || loaded,
+      cached: false,
+    });
+    notifyProgress();
+  }
+
+  const bytes = new Uint8Array(loaded);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  if (cache) {
+    try {
+      await cache.put(
+        key,
+        new Response(bytes, { headers: { 'content-type': 'application/x-tar' } }),
+      );
+    } catch {
+      // 配额不足或隐私模式禁写，忽略即可，本次仍能正常使用
+    }
+  }
+  notifyProgress(true);
+  return URL.createObjectURL(new Blob([bytes], { type: 'application/x-tar' }));
+}
+
 function imageSize(image: OcrImage): { width: number; height: number } {
   if (image instanceof HTMLImageElement) {
     return {
@@ -83,41 +195,64 @@ function mapPoint(
   return [x, y];
 }
 
-async function getEngine(): Promise<OcrEngine> {
+async function createEngine(): Promise<OcrEngine> {
   paddleOcrPromise ??= import('@paddleocr/paddleocr-js');
   const { PaddleOCR } = await paddleOcrPromise;
-  initialization ??= PaddleOCR.create({
+
+  const [detectionUrl, recognitionUrl] = await Promise.all([
+    prepareTar(DETECTION_MODEL_URL).catch(() => DETECTION_MODEL_URL),
+    prepareTar(RECOGNITION_MODEL_URL).catch(() => RECOGNITION_MODEL_URL),
+  ]);
+
+  const options = {
     worker: true,
-    textDetectionModelName: 'PP-OCRv6_small_det',
-    textRecognitionModelName: 'PP-OCRv6_small_rec',
-    textDetectionModelAsset: {
-      url: 'https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv6_small_det_onnx_infer.tar',
-    },
-    textRecognitionModelAsset: {
-      url: 'https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv6_small_rec_onnx_infer.tar',
-    },
+    textDetectionModelName: 'PP-OCRv6_small_det' as const,
+    textRecognitionModelName: 'PP-OCRv6_small_rec' as const,
     textDetectionBatchSize: 1,
     textRecognitionBatchSize: 6,
     textDetLimitSideLen: 1280,
-    textDetLimitType: 'max',
+    textDetLimitType: 'max' as const,
     textDetMaxSideLimit: 2560,
     ortOptions: {
-      backend: 'auto',
+      backend: 'auto' as const,
       numThreads: 1,
       wasmPaths: ORT_WASM_BASE,
     },
-  })
-    .catch((error: unknown) => {
-      initialization = undefined;
-      throw error;
+  };
+
+  try {
+    return await PaddleOCR.create({
+      ...options,
+      textDetectionModelAsset: { url: detectionUrl },
+      textRecognitionModelAsset: { url: recognitionUrl },
     });
+  } catch (error) {
+    // 个别浏览器可能不允许 worker 读取主线程的 blob URL，退回直连原始地址
+    console.warn('本地缓存模型加载失败，改用直连', error);
+    return PaddleOCR.create({
+      ...options,
+      textDetectionModelAsset: { url: DETECTION_MODEL_URL },
+      textRecognitionModelAsset: { url: RECOGNITION_MODEL_URL },
+    });
+  }
+}
+
+async function getEngine(): Promise<OcrEngine> {
+  initialization ??= createEngine().catch((error: unknown) => {
+    initialization = undefined;
+    throw error;
+  });
   return initialization;
 }
 
-export async function prepareOcr(): Promise<InitializationSummary | null> {
+export async function prepareOcr(
+  onProgress?: ProgressListener,
+): Promise<InitializationSummary | null> {
+  progressListener = onProgress;
   const engine = await getEngine();
   return engine.getInitializationSummary();
 }
+
 
 export async function scanImage(image: HTMLImageElement): Promise<ScanResult> {
   const engine = await getEngine();
