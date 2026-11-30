@@ -8,9 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "postbuild": "node scripts/copy-404.mjs",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview",
-    "preview:dist": "vite preview --base=/Daily-Tools/",
-    "publish": "npm run build && gh-pages -d dist --dotfiles"
+    "preview": "vite preview --base=/Daily-Tools/",
+    "gh-deploy": "npm run build && gh-pages -d dist --dotfiles"
   },
   "dependencies": {
     "@paddleocr/paddleocr-js": "0.4.2",
