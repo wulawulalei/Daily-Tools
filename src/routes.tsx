@@ -9,6 +9,7 @@ type ToolRoute = {
 const OcrPage = lazy(() => import('./pages/Ocr'));
 const WatermarkRemoverPage = lazy(() => import('./pages/WatermarkRemover'));
 const GithubImageHostPage = lazy(() => import('./pages/GithubImageHost'));
+const LunarBirthdayPage = lazy(() => import('./pages/LunarBirthday'));
 
 export const toolRoutes: ToolRoute[] = [
   {
@@ -22,5 +23,9 @@ export const toolRoutes: ToolRoute[] = [
   {
     path: '/tools/github-image-host',
     element: <GithubImageHostPage />,
+  },
+  {
+    path: '/tools/lunar-birthday',
+    element: <LunarBirthdayPage />,
   },
 ];

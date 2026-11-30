@@ -1,4 +1,4 @@
-import { Eraser, Images, ScanLine } from 'lucide-react';
+import { Cake, Eraser, Images, ScanLine } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export type Tool = {
@@ -34,5 +34,13 @@ export const tools: Tool[] = [
     label: 'REMOTE',
     description: '把图片写入 GitHub 仓库，批量生成 Raw、CDN 与 Markdown 链接。',
     icon: Images,
+  },
+  {
+    id: 'lunar-birthday',
+    path: '/tools/lunar-birthday',
+    name: '农历生日',
+    label: 'CALENDAR',
+    description: '选择阳历生日，查看今年和未来三年的农历生日与倒计时。',
+    icon: Cake,
   },
 ];

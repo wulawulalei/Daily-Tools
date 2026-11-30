@@ -1,0 +1,753 @@
+@ink: #252724;
+@muted: #777970;
+@line: #d9d8d0;
+@paper: #fbfaf6;
+@accent: #e76f3f;
+@accent-dark: #b84a25;
+@soft: #eceae3;
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 7px 9px;
+  color: @muted;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 11px;
+
+  &:hover {
+    color: @ink;
+    background: @soft;
+  }
+}
+
+.yearTag {
+  margin-left: 16px;
+  color: @muted;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 48px 0 42px;
+}
+
+.introCopy {
+  width: min(360px, 35%);
+  margin: 0 0 5px;
+  color: @muted;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid @line;
+  border-radius: 13px;
+  background: rgba(251, 250, 246, 0.72);
+  box-shadow: 0 20px 55px rgba(60, 56, 44, 0.07);
+}
+
+.inputPanel,
+.resultsPanel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.inputPanel {
+  border-right: 1px solid @line;
+}
+
+.panelHead {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 22px;
+  border-bottom: 1px solid @line;
+}
+
+.panelTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+
+  svg {
+    color: @accent-dark;
+  }
+}
+
+.panelMeta {
+  color: @muted;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.inputBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 27px 22px 24px;
+}
+
+.fieldLabel {
+  margin: 0;
+  color: @muted;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.dateTrigger {
+  display: grid;
+  width: 100%;
+  height: 60px;
+  grid-template-columns: 1.25fr 1fr 1fr 46px;
+  margin-top: 10px;
+  padding: 0;
+  overflow: hidden;
+  color: @ink;
+  border: 1px solid @line;
+  border-radius: 10px;
+  background: #f7f5ef;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+
+  &:hover {
+    border-color: #bbb7ac;
+    background: #fff;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: @accent;
+    box-shadow: 0 0 0 3px rgba(231, 111, 63, 0.12);
+  }
+}
+
+.dateSegment {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0 12px;
+  border-right: 1px solid #e6e3da;
+
+  b {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 58px;
+  }
+
+  small {
+    color: @muted;
+    font-size: 10px;
+  }
+
+  &.isPlaceholder b,
+  &.isPlaceholder small {
+    color: #aaa89f;
+  }
+}
+
+.triggerIcon {
+  display: grid;
+  place-items: center;
+  color: @accent-dark;
+  background: rgba(245, 223, 212, 0.45);
+}
+
+.inputHint {
+  margin: 10px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.inputHint {
+  color: @muted;
+}
+
+.identityCard {
+  margin-top: auto;
+  padding-top: 28px;
+  border-top: 1px solid #e6e3da;
+
+  strong {
+    display: block;
+    margin-top: 10px;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  p {
+    margin: 7px 0 0;
+    color: @muted;
+    font-size: 10px;
+    line-height: 1.6;
+
+    span {
+      color: @accent-dark;
+    }
+  }
+}
+
+.identityLabel {
+  color: @muted;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.birthdayList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.birthdayRow {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+  min-height: 112px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e6e3da;
+  transition: background 160ms ease;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &.isNext {
+    background: rgba(245, 223, 212, 0.32);
+    box-shadow: inset 3px 0 0 @accent;
+  }
+
+  &.isToday {
+    background: rgba(245, 223, 212, 0.62);
+  }
+}
+
+.yearBadge {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  span {
+    color: @muted;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  strong {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+}
+
+.dateBlock {
+  min-width: 0;
+}
+
+.gregorian {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+
+  span {
+    color: @muted;
+    font-size: 10px;
+    font-weight: 400;
+  }
+}
+
+.lunarLine {
+  margin: 7px 0 0;
+  color: @accent-dark;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 19px;
+}
+
+.note {
+  margin: 5px 0 0;
+  color: @muted;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.status {
+  display: flex;
+  min-width: 80px;
+  flex-direction: column;
+  gap: 3px;
+  text-align: right;
+
+  strong {
+    color: @ink;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  span {
+    color: @muted;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+}
+
+.isNext .status strong,
+.isToday .status strong {
+  color: @accent-dark;
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 40px;
+  text-align: center;
+
+  strong {
+    margin-top: 17px;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  p {
+    width: min(310px, 100%);
+    margin: 9px 0 0;
+    color: @muted;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+}
+
+.emptyIcon {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  color: @accent-dark;
+  border-radius: 12px;
+  background: #f5dfd4;
+}
+
+.pageFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 17px;
+  color: @muted;
+  font-size: 9px;
+  line-height: 1.6;
+
+  span:first-child {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    letter-spacing: 0.05em;
+  }
+}
+
+.sheetBackdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(27, 28, 25, 0.38);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 180ms ease both;
+}
+
+.dateSheet {
+  width: min(100%, 430px);
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: @paper;
+  box-shadow: 0 -18px 55px rgba(40, 35, 26, 0.17);
+  animation: slideUp 220ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.sheetHandle {
+  display: block;
+  width: 34px;
+  height: 4px;
+  margin: 0 auto 14px;
+  border-radius: 99px;
+  background: #d8d4c9;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  span {
+    color: @muted;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  strong {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 22px;
+    font-weight: 500;
+  }
+}
+
+.sheetClose {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  color: @muted;
+  border: 1px solid @line;
+  border-radius: 50%;
+  background: transparent;
+
+  &:hover {
+    color: @ink;
+    background: @soft;
+  }
+}
+
+.wheelGrid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid #e6e3da;
+  border-radius: 12px;
+  background: #f7f5ef;
+}
+
+.wheelColumn {
+  min-width: 0;
+
+  & + & {
+    border-left: 1px solid #e6e3da;
+  }
+}
+
+.wheelLabel {
+  display: block;
+  padding-top: 9px;
+  color: @muted;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.wheelBody {
+  position: relative;
+  height: 210px;
+}
+
+.wheelHighlight {
+  position: absolute;
+  z-index: 0;
+  top: 84px;
+  right: 0;
+  left: 0;
+  height: 42px;
+  border-top: 1px solid rgba(184, 74, 37, 0.16);
+  border-bottom: 1px solid rgba(184, 74, 37, 0.16);
+  background: rgba(245, 223, 212, 0.46);
+  pointer-events: none;
+}
+
+.wheelFadeTop,
+.wheelFadeBottom {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  height: 66px;
+  pointer-events: none;
+}
+
+.wheelFadeTop {
+  top: 0;
+  background: linear-gradient(#f7f5ef, rgba(247, 245, 239, 0));
+}
+
+.wheelFadeBottom {
+  bottom: 0;
+  background: linear-gradient(rgba(247, 245, 239, 0), #f7f5ef);
+}
+
+.wheelViewport {
+  position: relative;
+  z-index: 1;
+  height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.wheelTrack {
+  padding: 84px 0;
+}
+
+.wheelOption {
+  display: flex;
+  width: 100%;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: @muted;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transition:
+    color 120ms ease,
+    font-size 120ms ease;
+
+  &.isActive {
+    color: @ink;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+}
+
+.sheetFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sheetHint {
+  color: @muted;
+  font-size: 9px;
+  line-height: 1.5;
+
+  &[data-invalid="true"] {
+    color: #a84b3d;
+  }
+}
+
+.sheetActions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+
+  button {
+    min-width: 72px;
+    height: 40px;
+    padding: 0 15px;
+    color: @ink;
+    border: 1px solid @line;
+    border-radius: 9px;
+    background: transparent;
+    font-size: 12px;
+
+    &:hover:not(:disabled) {
+      background: @soft;
+    }
+  }
+
+  .confirmButton {
+    color: @paper;
+    border-color: @ink;
+    background: @ink;
+
+    &:hover:not(:disabled) {
+      background: #3a3e37;
+    }
+
+    &:disabled {
+      opacity: 0.38;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (max-width: 940px) {
+  .intro {
+    padding: 36px 0 30px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .inputPanel {
+    border-right: 0;
+    border-bottom: 1px solid @line;
+  }
+
+  .inputBody {
+    min-height: 0;
+  }
+
+  .identityCard {
+    margin-top: 26px;
+  }
+
+  .birthdayRow {
+    min-height: 104px;
+  }
+}
+
+@media (max-width: 600px) {
+  .yearTag {
+    display: none;
+  }
+
+  .intro {
+    display: block;
+    padding: 30px 0 25px;
+  }
+
+  .introCopy {
+    width: auto;
+    margin-top: 18px;
+    font-size: 12px;
+  }
+
+  .panelHead {
+    padding: 0 16px;
+  }
+
+  .inputBody {
+    padding: 22px 16px 19px;
+  }
+
+  .dateSegment {
+    padding: 0 9px;
+
+    b {
+      font-size: 18px;
+    }
+  }
+
+  .dateTrigger {
+    grid-template-columns: 1.25fr 1fr 1fr 42px;
+  }
+
+  .birthdayRow {
+    grid-template-columns: 51px minmax(0, 1fr);
+    gap: 14px;
+    padding: 17px 16px;
+  }
+
+  .yearBadge strong {
+    font-size: 25px;
+  }
+
+  .gregorian {
+    font-size: 14px;
+  }
+
+  .lunarLine {
+    font-size: 17px;
+  }
+
+  .status {
+    grid-column: 2;
+    min-width: 0;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .status span {
+    display: none;
+  }
+
+  .emptyState {
+    min-height: 300px;
+    padding: 34px 22px;
+  }
+
+  .pageFoot {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+@media (min-width: 700px) {
+  .sheetBackdrop {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .dateSheet {
+    border-radius: 20px;
+    padding-bottom: 20px;
+  }
+}
