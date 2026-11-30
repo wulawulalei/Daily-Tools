@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node scripts/copy-404.mjs",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:dist": "vite preview --base=/Daily-Tools/",
+    "publish": "npm run build && gh-pages -d dist --dotfiles"
   },
   "dependencies": {
     "@paddleocr/paddleocr-js": "0.4.2",
@@ -20,6 +23,7 @@
     "@types/react": "19.3.1",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "gh-pages": "^6.3.0",
     "less": "^4.9.1",
     "react-router-dom": "^7.18.7",
     "typescript": "7.0.2",
