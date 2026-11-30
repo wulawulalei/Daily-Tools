@@ -23,6 +23,12 @@ export interface ScanResult {
 let initialization: Promise<OcrEngine> | undefined;
 let paddleOcrPromise: Promise<PaddleOcrModule> | undefined;
 
+// paddleocr-js 默认把 onnxruntime 的 wasm 指向 cdn.jsdelivr.net，该域名在国内经常连不上，
+// 会导致 OCR 初始化直接失败。改用 npmmirror 的 npm 文件服务，版本必须与库内部默认一致（1.24.3），
+// 否则 wasm 与 glue 代码的 ABI 对不上。
+const ORT_WASM_BASE =
+  'https://registry.npmmirror.com/onnxruntime-web/1.24.3/files/dist/';
+
 function imageSize(image: OcrImage): { width: number; height: number } {
   if (image instanceof HTMLImageElement) {
     return {
@@ -98,6 +104,7 @@ async function getEngine(): Promise<OcrEngine> {
     ortOptions: {
       backend: 'auto',
       numThreads: 1,
+      wasmPaths: ORT_WASM_BASE,
     },
   })
     .catch((error: unknown) => {
