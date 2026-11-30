@@ -1,164 +1,195 @@
-@ink: #252724;
-@muted: #777970;
-@line: #d9d8d0;
-@paper: #fbfaf6;
-@accent: #e76f3f;
-@accent-dark: #b84a25;
-@soft: #eceae3;
+@import "tokens.less";
+
+// ============================================================
+// 全局层：只保留 token 变量与 reset
+// 组件样式在 components/*/index.module.less，页面样式在 pages/*/index.module.less
+// 只有这里和 tokens.less 允许定义颜色
+// ============================================================
 
 :root {
-  font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif;
+  --canvas: @canvas;
+  --canvas-deep: @canvas-deep;
+  --surface: @surface;
+  --surface-sunken: @surface-sunken;
+  --surface-raised: @surface-raised;
+  --checker: @checker;
+  --checker-alt: @checker-alt;
+
+  --ink: @ink;
+  --ink-2: @ink-2;
+  --muted: @muted;
+  --faint: @faint;
+
+  --line: @line;
+  --line-strong: @line-strong;
+
+  --accent: @accent;
+  --accent-solid: @accent-solid;
+  --accent-press: @accent-press;
+  --accent-strong: @accent-strong;
+  --accent-soft: @accent-soft;
+  --accent-wash: @accent-wash;
+
+  --success: @success;
+  --success-deep: @success-deep;
+  --success-soft: @success-soft;
+  --success-line: @success-line;
+  --danger: @danger;
+  --danger-soft: @danger-soft;
+  --danger-line: @danger-line;
+
+  --r-lg: @r-lg;
+  --r-sm: @r-sm;
+  --r-xs: @r-xs;
+  --r-pill: @r-pill;
+  --shadow-1: @shadow-1;
+  --shadow-2: @shadow-2;
+  --shadow-3: @shadow-3;
+
+  --font-sans: @font-sans;
+  --font-mono: @font-mono;
+
+  // 骨架尺寸：AppShell / PageHeader / Page 共同读取
+  --rail-w: 248px;
+  --pad-x: 28px;
+  --head-h: 78px;
+
+  font-family: @font-sans;
   color: @ink;
-  background: #f4f2ed;
+  background: @canvas;
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: @ink;
-  --muted: @muted;
-  --line: @line;
-  --paper: @paper;
-  --accent: @accent;
-  --accent-dark: @accent-dark;
-  --soft: @soft;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 94% 6%, rgba(229, 218, 195, 0.55), transparent 27rem),
-    linear-gradient(145deg, #f8f7f2 0%, #f2f0e9 62%, #eeece4 100%);
+  color: @ink;
+  background-color: @canvas;
+  background-image:
+    radial-gradient(48rem 28rem at 100% 0%, fade(@glow-cool, 55%), transparent 60%),
+    radial-gradient(38rem 26rem at 0% 100%, fade(@glow-warm, 45%), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  color: @ink;
+  background: @accent-soft;
+}
+
+:focus-visible {
+  outline: 2px solid @accent;
+  outline-offset: 2px;
 }
 
 button,
-textarea {
+textarea,
+input,
+select {
   font: inherit;
+  color: inherit;
 }
 
 button {
   cursor: pointer;
+  transition:
+    background-color @dur @ease,
+    border-color @dur @ease,
+    color @dur @ease,
+    box-shadow @dur @ease,
+    transform @dur @ease;
+
+  &:active:not(:disabled) {
+    transform: translateY(0.5px) scale(0.995);
+  }
 }
 
 button:disabled {
   cursor: not-allowed;
 }
 
-.app-shell {
-  width: min(1440px, 100%);
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 0 44px 30px;
+h1,
+h2,
+h3 {
+  margin: 0;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: @line-strong transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: @r-pill;
+  background: fade(@line-strong, 90%);
+  background-clip: content-box;
+
+  &:hover {
+    background: fade(@muted, 55%);
+    background-clip: content-box;
+  }
+}
+
+// ============================================================
+// 路由加载态（App.tsx 的 Suspense fallback）
+// ============================================================
 .route-loading {
   display: grid;
-  min-height: 100vh;
-  place-items: center;
+  min-height: 100dvh;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
   color: @muted;
-  font-size: 12px;
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 82px;
-  border-bottom: 1px solid @line;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: @ink;
-  text-decoration: none;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.brand-mark {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  color: @paper;
-  background: @ink;
-  border-radius: 9px;
-}
-
-.brand-tag {
-  margin-left: 2px;
-  color: @muted;
-  font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.13em;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 17px;
-  color: @muted;
+  font-family: @font-mono;
   font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.06em;
 
-  span {
-    color: @accent;
-    font-family: "SFMono-Regular", Consolas, monospace;
+  &::before {
+    width: 20px;
+    height: 20px;
+    border: 2px solid @line-strong;
+    border-top-color: @accent;
+    border-radius: 50%;
+    animation: route-spin 700ms linear infinite;
+    content: "";
   }
 }
 
-h1 {
-  margin: 0;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  font-size: clamp(36px, 4.6vw, 66px);
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 1.13;
-
-  em {
-    color: @accent;
-    font-style: normal;
+@keyframes route-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-.section-label {
-  margin: 0 0 7px;
-  color: @muted;
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-@media (max-width: 940px) {
-  .app-shell {
-    padding: 0 24px 24px;
-  }
-}
-
-@media (max-width: 600px) {
-  .app-shell {
-    padding: 0 16px 20px;
-  }
-
-  .topbar {
-    height: 65px;
-  }
-
-  .brand-tag {
-    display: none;
-  }
-
-  h1 {
-    font-size: clamp(33px, 10vw, 47px);
+// ============================================================
+// 断点：仅保留全局尺寸变量
+// ============================================================
+@media (max-width: 1179px) {
+  :root {
+    --rail-w: 72px;
   }
 }
 
@@ -168,5 +199,6 @@ h1 {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

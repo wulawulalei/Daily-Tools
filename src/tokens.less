@@ -1,0 +1,76 @@
+// ============================================================
+// Daily Tools · 设计 Token v3「工作台」
+// 左侧固定导航 + 单色强调 + 冷白界面
+// 改色只改这里，页面模块不得出现裸色值。
+// ============================================================
+
+// —— 画布与表面 ——
+@canvas: #f5f6f8; // 工作区底色
+@canvas-top: #fafbfc; // 渐变首
+@canvas-deep: #eef0f4; // 渐变尾
+@glow-warm: #e9edf5; // 环境光（冷调）
+@glow-cool: #e8efff; // 环境光（蓝调）
+@surface: #ffffff; // 面板 / 卡片
+@surface-sunken: #f4f5f8; // 槽位 / 表头 / 输入框
+@surface-raised: #ffffff; // 聚焦抬升
+@checker: #e9ebf0; // 透明格子底
+@checker-alt: #f6f7fa; // 透明格子亮格
+
+// —— 侧栏 ——
+@rail: #fbfbfd; // 导航底
+@rail-line: #e7e9ef; // 导航分隔线
+@rail-hover: #f1f3f8; // 导航悬停
+@rail-active: #ffffff; // 导航选中
+
+// —— 文字 ——
+@ink: #12141a; // 主文字
+@ink-2: #2a2e38; // 次级深色
+@muted: #5a6070; // 说明文字（白底 6.5:1）
+@faint: #878d9c; // 弱化：9-10px 等宽标注
+
+// —— 描边 ——
+@line: #e5e7ed; // 常规分隔线
+@line-strong: #ccd1db; // 输入框 / 虚线框 / 悬停描边
+
+// —— 品牌强调（单一主题色）——
+@accent: #2f5bff; // 装饰、图标、焦点环、链接
+@accent-solid: #2f5bff; // 实心按钮底（白字 5.1:1）
+@accent-press: #1f45e0; // 实心按钮按下
+@accent-strong: #2440c8; // 浅底上的强调文字
+@accent-soft: #e7edff; // 图标底 / 选中底
+@accent-wash: #f2f5ff; // 大面积淡底
+@accent-tint: #a9bcff; // 深底上的强调图标
+@on-accent: #ffffff; // 强调底上的文字
+@scan-light: #eaf0ff; // 扫描光带
+@accent-fade: #7f9bff; // 强调色渐变过渡
+
+// —— 语义色 ——
+@success: #0f7a58;
+@success-deep: #0b6247;
+@success-soft: #e6f6ef;
+@success-line: #bfe6d6;
+
+@danger: #cf3a2e;
+@danger-press: #b02a20;
+@danger-soft: #fdecea;
+@danger-line: #f6cfca;
+
+// —— 圆角：容器 12 / 控件 8 / 嵌套 6 / 药丸 999 ——
+@r-lg: 12px;
+@r-sm: 8px;
+@r-xs: 6px;
+@r-pill: 999px;
+
+// —— 阴影（冷调、克制）——
+@shadow-1: 0 1px 2px rgba(17, 20, 28, 0.05);
+@shadow-2: 0 12px 30px -18px rgba(17, 20, 28, 0.24);
+@shadow-3: 0 28px 60px -30px rgba(17, 20, 28, 0.34);
+
+// —— 字体 ——
+@font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+  "Microsoft YaHei", "Noto Sans SC", sans-serif;
+@font-mono: "SFMono-Regular", "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+// —— 动效 ——
+@ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+@dur: 150ms;
