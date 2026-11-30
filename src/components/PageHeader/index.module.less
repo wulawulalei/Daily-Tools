@@ -1,0 +1,99 @@
+@import "../../tokens.less";
+
+// ============================================================
+// PageHeader：页头（仅本组件使用）
+// ============================================================
+
+.pageHead {
+  display: grid;
+  min-height: var(--head-h);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  margin: 0 calc(var(--pad-x) * -1) 16px;
+  padding: 12px var(--pad-x);
+  border-bottom: 1px solid @line;
+}
+
+.headText {
+  min-width: 0;
+}
+
+.headKicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 5px;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+
+  b {
+    color: @accent-strong;
+    font-weight: 600;
+  }
+}
+
+.headLine {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  flex-wrap: wrap;
+
+  h1 {
+    color: @ink;
+    font-family: @font-sans;
+    font-size: 21px;
+    font-weight: 660;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+  }
+}
+
+.headDesc {
+  margin: 0;
+  max-width: 560px;
+  color: @muted;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.headSide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 939px) {
+  .pageHead {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 0 -16px 14px;
+    padding: 16px;
+  }
+
+  .headSide {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .headLine {
+    gap: 8px;
+
+    h1 {
+      font-size: 19px;
+    }
+  }
+
+  .headDesc {
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+}

@@ -1,0 +1,92 @@
+@import "../../tokens.less";
+
+.chip {
+  display: inline-flex;
+  height: 27px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  color: @muted;
+  border: 1px solid @line;
+  border-radius: @r-pill;
+  background: @surface;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: @success;
+  box-shadow: 0 0 0 3px fade(@success, 14%);
+}
+
+.spin {
+  flex: none;
+  animation: status-spin 900ms linear infinite;
+}
+
+// 未就绪：中性灰，不用绿色（避免「一切正常」的误读）
+.chip[data-state="idle"] {
+  .dot {
+    background: @line-strong;
+    box-shadow: 0 0 0 3px fade(@line-strong, 18%);
+  }
+}
+
+// 处理中：强调色 + 呼吸
+.chip[data-state="loading"],
+.chip[data-state="scanning"],
+.chip[data-state="processing"],
+.chip[data-state="working"] {
+  color: @accent-strong;
+  border-color: fade(@accent, 22%);
+  background: @accent-wash;
+
+  .dot {
+    background: @accent;
+    box-shadow: 0 0 0 3px fade(@accent, 14%);
+    animation: status-pulse 1.4s @ease infinite;
+  }
+}
+
+.chip[data-state="done"] {
+  color: @success-deep;
+  border-color: @success-line;
+  background: @success-soft;
+
+  .dot {
+    background: @success;
+    box-shadow: 0 0 0 3px fade(@success, 14%);
+  }
+}
+
+.chip[data-state="error"] {
+  color: @danger;
+  border-color: @danger-line;
+  background: @danger-soft;
+
+  .dot {
+    background: @danger;
+    box-shadow: 0 0 0 3px fade(@danger, 14%);
+  }
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

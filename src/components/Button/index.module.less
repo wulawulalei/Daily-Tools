@@ -1,0 +1,64 @@
+@import "../../tokens.less";
+
+.btn {
+  display: inline-flex;
+  height: 33px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  color: @ink;
+  border: 1px solid transparent;
+  border-radius: @r-sm;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.primary {
+  color: @on-accent;
+  border-color: @accent-solid;
+  background: @accent-solid;
+  box-shadow: 0 8px 18px -12px fade(@accent-solid, 90%);
+
+  &:hover:not(:disabled) {
+    border-color: @accent-press;
+    background: @accent-press;
+  }
+
+  &:disabled {
+    box-shadow: none;
+    opacity: 0.45;
+  }
+}
+
+.ghost {
+  color: @ink;
+  border-color: @line;
+  background: @surface;
+
+  &:hover:not(:disabled) {
+    border-color: @line-strong;
+    background: @surface-sunken;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+.text {
+  padding: 0 6px;
+  color: @muted;
+
+  &:hover:not(:disabled) {
+    color: @ink;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn {
+    height: 35px;
+  }
+}

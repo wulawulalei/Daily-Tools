@@ -1,0 +1,29 @@
+@import "../../tokens.less";
+
+.page {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 var(--pad-x) 20px;
+}
+
+.body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 939px) {
+  .page {
+    height: auto;
+    flex: none;
+    padding: 0 16px 20px;
+  }
+
+  .body {
+    overflow: visible;
+  }
+}
