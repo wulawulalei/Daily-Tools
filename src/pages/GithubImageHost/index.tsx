@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
-  Copy,
   ExternalLink,
   Eye,
   EyeOff,
   FileImage,
   FolderOpen,
   GitBranch,
+  History,
   ImagePlus,
   Images,
   KeyRound,
@@ -26,6 +26,12 @@ import {
   validateGithubConfig,
 } from './github';
 import type { GithubImageConfig, UploadedImage } from './github';
+import {
+  deleteUploadRecord,
+  listUploadRecords,
+  saveUploadRecord,
+} from './history';
+import type { UploadRecord } from './history';
 import styles from './index.module.less';
 
 type LinkMode = 'cdn' | 'raw' | 'markdown';
@@ -50,6 +56,19 @@ const LINK_MODES: Array<{ value: LinkMode; label: string }> = [
 
 function classNames(...names: Array<string | false | undefined>): string {
   return names.filter(Boolean).join(' ');
+}
+
+function imageMarkdown(fileName: string, url: string): string {
+  return `![${fileName.replace(/[[\]]/g, '')}](${url})`;
+}
+
+function formatRecordTime(timestamp: number): string {
+  return new Intl.DateTimeFormat('zh-CN', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(timestamp);
 }
 
 function readSettings(): GithubImageConfig {
@@ -103,6 +122,10 @@ function GithubImageHostPage() {
   const [uploadProgress, setUploadProgress] = useState({ done: 0, total: 0 });
   const [linkMode, setLinkMode] = useState<LinkMode>('cdn');
   const [copied, setCopied] = useState('');
+  const [history, setHistory] = useState<UploadRecord[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<UploadRecord | null>(null);
+  const [deletingRecord, setDeletingRecord] = useState(false);
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const itemsRef = useRef<QueueItem[]>([]);
@@ -132,6 +155,32 @@ function GithubImageHostPage() {
   useEffect(() => {
     itemsRef.current = items;
   }, [items]);
+
+  useEffect(() => {
+    let active = true;
+    listUploadRecords()
+      .then((records) => {
+        if (active) setHistory(records);
+      })
+      .catch(() => {
+        if (active) setError('上传记录读取失败');
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!deleteTarget) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !deletingRecord) setDeleteTarget(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [deleteTarget, deletingRecord]);
 
   useEffect(
     () => () => {
@@ -243,6 +292,25 @@ function GithubImageHostPage() {
               : candidate,
           ),
         );
+        const record: UploadRecord = {
+          ...result,
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+          owner: destination.owner,
+          repo: destination.repo,
+          branch: destination.branch,
+          fileName: item.file.name,
+          fileSize: item.file.size,
+          createdAt: Date.now(),
+        };
+        try {
+          await saveUploadRecord(record);
+          setHistory((current) => [
+            record,
+            ...current.filter((candidate) => candidate.id !== record.id),
+          ]);
+        } catch {
+          setError('图片已上传，但上传记录保存失败');
+        }
       } catch (cause) {
         const message =
           cause instanceof Error ? cause.message : '上传失败，请稍后重试';
@@ -262,11 +330,24 @@ function GithubImageHostPage() {
   function itemLink(item: QueueItem): string {
     if (!item.result) return '';
     if (linkMode === 'raw') return item.result.rawUrl;
-    if (linkMode === 'markdown') {
-      const alt = item.file.name.replace(/[[\]]/g, '');
-      return `![${alt}](${item.result.cdnUrl})`;
-    }
+    if (linkMode === 'markdown') return imageMarkdown(item.file.name, item.result.cdnUrl);
     return item.result.cdnUrl;
+  }
+
+  async function removeRecord(): Promise<void> {
+    if (!deleteTarget || deletingRecord) return;
+    setDeletingRecord(true);
+    try {
+      await deleteUploadRecord(deleteTarget.id);
+      setHistory((current) =>
+        current.filter((record) => record.id !== deleteTarget.id),
+      );
+      setDeleteTarget(null);
+    } catch {
+      setError('上传记录删除失败');
+    } finally {
+      setDeletingRecord(false);
+    }
   }
 
   const doneCount = items.filter((item) => item.status === 'done').length;
@@ -444,7 +525,18 @@ function GithubImageHostPage() {
                       <div className={styles.itemBody}>
                         <div className={styles.itemTop}>
                           <div className={styles.itemName}>
-                            <b title={item.file.name}>{item.file.name}</b>
+                            {targetUrl ? (
+                              <a
+                                href={targetUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                title="打开图片"
+                              >
+                                {item.file.name}
+                              </a>
+                            ) : (
+                              <b title={item.file.name}>{item.file.name}</b>
+                            )}
                             <small>
                               {formatSize(item.file.size)} · {statusLabel(item.status)}
                             </small>
@@ -475,39 +567,18 @@ function GithubImageHostPage() {
                         {item.error && <p className={styles.itemError}>{item.error}</p>}
                         {item.result && (
                           <div className={styles.linkRow}>
-                            <input
-                              type="text"
-                              value={link}
-                              readOnly
-                              spellCheck={false}
-                              aria-label={`${item.file.name} ${linkMode} 链接`}
-                              onFocus={(event) => event.currentTarget.select()}
-                            />
                             <button
                               type="button"
-                              className={styles.copyButton}
-                              onClick={() => void copyLink(link, copyKey)}
-                              aria-label="复制链接"
-                              title="复制链接"
-                            >
-                              {copied === copyKey ? (
-                                <Check size={15} />
-                              ) : (
-                                <Copy size={15} />
+                              className={classNames(
+                                styles.copyLink,
+                                copied === copyKey && styles.isCopied,
                               )}
+                              aria-label={`${item.file.name} ${linkMode} 链接，点击复制`}
+                              title="点击复制链接"
+                              onClick={() => void copyLink(link, copyKey)}
+                            >
+                              <span>{link}</span>
                             </button>
-                            {targetUrl && (
-                              <a
-                                className={styles.openButton}
-                                href={targetUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label="打开图片链接"
-                                title="打开图片链接"
-                              >
-                                <ExternalLink size={15} />
-                              </a>
-                            )}
                           </div>
                         )}
                       </div>
@@ -679,6 +750,100 @@ function GithubImageHostPage() {
         </aside>
       </section>
 
+      <section
+        className={styles.historyPanel}
+        aria-labelledby="upload-history-title"
+      >
+        <div className={styles.historyHead}>
+          <div className={styles.historyTitle}>
+            <span className={styles.historyIcon}>
+              <History size={17} />
+            </span>
+            <div>
+              <h2 id="upload-history-title">上传记录</h2>
+              <p className={styles.historyHint}>
+                备注：点击文件名打开图片，点击地址复制链接
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {historyLoading ? (
+          <div className={styles.historyEmpty}>
+            <LoaderCircle className={styles.spin} size={17} />
+            <span>正在读取上传记录</span>
+          </div>
+        ) : history.length ? (
+          <div className={styles.historyList} aria-live="polite">
+            {history.map((record) => {
+              const copyKey = `history:${record.id}`;
+              return (
+                <article className={styles.historyItem} key={record.id}>
+                  <span className={styles.historyThumb}>
+                    <img
+                      src={record.cdnUrl}
+                      alt={`${record.fileName} 预览`}
+                      loading="lazy"
+                      onError={(event) => {
+                        const image = event.currentTarget;
+                        if (image.dataset.fallback !== 'raw') {
+                          image.dataset.fallback = 'raw';
+                          image.src = record.rawUrl;
+                        } else {
+                          image.style.visibility = 'hidden';
+                        }
+                      }}
+                    />
+                  </span>
+                  <div className={styles.historyMeta}>
+                    <a
+                      className={styles.historyName}
+                      href={record.cdnUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="打开图片"
+                    >
+                      {record.fileName}
+                    </a>
+                    <small>
+                      {formatSize(record.fileSize)} · {formatRecordTime(record.createdAt)}
+                    </small>
+                  </div>
+                  <div className={styles.linkRow}>
+                    <button
+                      type="button"
+                      className={classNames(
+                        styles.copyLink,
+                        copied === copyKey && styles.isCopied,
+                      )}
+                      aria-label={`${record.fileName} CDN 历史链接，点击复制`}
+                      title="点击复制 CDN 地址"
+                      onClick={() => void copyLink(record.cdnUrl, copyKey)}
+                    >
+                      <span>{record.cdnUrl}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      onClick={() => setDeleteTarget(record)}
+                      aria-label={`删除 ${record.fileName} 的上传记录`}
+                      title="删除记录"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className={styles.historyEmpty}>
+            <History size={20} />
+            <span>上传成功后，CDN 链接会保存在本机</span>
+          </div>
+        )}
+      </section>
+
       <footer className={styles.bottomBar}>
         <p>
           <FileImage size={15} />
@@ -686,6 +851,59 @@ function GithubImageHostPage() {
         </p>
         <p>公开仓库 · 单张 ≤ 100 MB · TOKEN 仅当前标签页</p>
       </footer>
+
+      {deleteTarget && (
+        <div
+          className={styles.modalBackdrop}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingRecord) {
+              setDeleteTarget(null);
+            }
+          }}
+        >
+          <section
+            className={styles.confirmModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-record-title"
+            aria-describedby="delete-record-description"
+          >
+            <div className={styles.modalBody}>
+              <h2 id="delete-record-title">删除这条上传记录？</h2>
+              <p id="delete-record-description">
+                只会移除本机保存的 CDN 链接，不会删除 GitHub 仓库中的图片。
+              </p>
+              <div className={styles.modalFile}>
+                <FileImage size={15} />
+                <span title={deleteTarget.fileName}>{deleteTarget.fileName}</span>
+                <small>仅本地</small>
+              </div>
+            </div>
+            <div className={styles.modalActions}>
+              <button
+                type="button"
+                className={styles.cancelButton}
+                onClick={() => setDeleteTarget(null)}
+                disabled={deletingRecord}
+                autoFocus
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={() => void removeRecord()}
+                disabled={deletingRecord}
+              >
+                {deletingRecord && (
+                  <LoaderCircle className={styles.spin} size={16} />
+                )}
+                {deletingRecord ? '正在删除' : '删除记录'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {error && (
         <button
@@ -697,6 +915,13 @@ function GithubImageHostPage() {
           <X size={16} />
           {error}
         </button>
+      )}
+
+      {copied && (
+        <div className={styles.successToast} role="status" aria-live="polite">
+          <Check size={16} />
+          链接已复制
+        </div>
       )}
     </main>
   );
