@@ -22,6 +22,7 @@ import {
   preloadWatermarkModel,
   removeWatermark,
 } from './inpaint';
+import type { ModelProgress } from './inpaint';
 import styles from './index.module.less';
 
 function classNames(...names: Array<string | false | undefined>): string {
@@ -77,6 +78,7 @@ function WatermarkRemoverPage() {
   const [hasMask, setHasMask] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [modelLoading, setModelLoading] = useState(true);
+  const [modelProgress, setModelProgress] = useState<ModelProgress | null>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -92,7 +94,9 @@ function WatermarkRemoverPage() {
     document.title = '图片去水印 · Daily Tools';
     // 等首屏完成绘制后再启动模型，保证返回按钮先可响应。
     const timer = window.setTimeout(() => {
-      void preloadWatermarkModel()
+      void preloadWatermarkModel((progress) => {
+        if (active) setModelProgress(progress);
+      })
         .catch(() => undefined)
         .finally(() => {
           if (active) setModelLoading(false);
@@ -263,6 +267,17 @@ function WatermarkRemoverPage() {
     link.click();
   }
 
+  const modelPercent =
+    modelProgress && modelProgress.total > 0
+      ? Math.min(100, Math.round((modelProgress.loaded / modelProgress.total) * 100))
+      : null;
+
+  const modelHint = modelProgress?.cached
+    ? '正在从本地缓存读取模型，无需重新下载'
+    : modelPercent !== null
+      ? `已下载 ${modelPercent}%（约 198 MB，下载一次后会缓存到本地）`
+      : '首次使用需下载约 198 MB，下载一次后会缓存到本地';
+
   const statusText = processing
     ? '模型修复中'
     : modelLoading
@@ -374,7 +389,7 @@ function WatermarkRemoverPage() {
                   <LoaderCircle className={styles.spin} size={34} strokeWidth={1.8} />
                   <span>
                     <b>正在加载修复模型</b>
-                    <small>首次使用从 CDN 下载约 192 MB，之后复用浏览器缓存</small>
+                    <small>{modelHint}</small>
                   </span>
                 </div>
               </div>
@@ -424,7 +439,7 @@ function WatermarkRemoverPage() {
                   <LoaderCircle className={styles.spin} size={20} />
                   <span>
                     <b>正在重建画面</b>
-                    <small>首次使用需从 CDN 加载修复模型</small>
+                    <small>模型已在本地运行，图片不会上传</small>
                   </span>
                 </div>
               </div>
@@ -558,8 +573,8 @@ function WatermarkRemoverPage() {
                     <ScanLine size={17} />
                   )}
                   <p>
-                    <b>CDN LaMa 模型</b>
-                    <span>首次进入自动加载，图片不会上传。</span>
+                    <b>本地 LaMa 模型</b>
+                    <span>首次加载约 198 MB，之后走本地缓存。</span>
                   </p>
                 </div>
                 <button

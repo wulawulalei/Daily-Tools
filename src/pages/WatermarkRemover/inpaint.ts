@@ -5,12 +5,23 @@ const FEATHER_RADIUS = 2;
 
 type WorkerResponse =
   | { requestId: number; output: Float32Array; error?: undefined }
-  | { requestId: number; output?: undefined; error: string };
+  | { requestId: number; output?: undefined; error: string }
+  | { type: 'progress'; loaded: number; total: number; cached: boolean };
+
+export type ModelProgress = {
+  /** 已下载字节数；从缓存读取时为 0 */
+  loaded: number;
+  /** 总字节数；未知时为 0 */
+  total: number;
+  /** 是否直接命中本地缓存 */
+  cached: boolean;
+};
 
 let worker: Worker | undefined;
 let requestId = 0;
 let modelReady = false;
 let preloadPromise: Promise<void> | undefined;
+let progressListener: ((progress: ModelProgress) => void) | undefined;
 const pending = new Map<
   number,
   {
@@ -31,7 +42,19 @@ function getWorker(): Worker {
   currentWorker.addEventListener(
     'message',
     (event: MessageEvent<WorkerResponse>) => {
-      const { requestId: id, output, error } = event.data;
+      const data = event.data;
+      if ('type' in data && data.type === 'progress') {
+        progressListener?.({
+          loaded: data.loaded,
+          total: data.total,
+          cached: data.cached,
+        });
+        return;
+      }
+      const { requestId: id, output, error } = data as Exclude<
+        WorkerResponse,
+        { type: 'progress' }
+      >;
       const request = pending.get(id);
       if (!request) return;
       pending.delete(id);
@@ -73,7 +96,10 @@ function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return context;
 }
 
-export function preloadWatermarkModel(): Promise<void> {
+export function preloadWatermarkModel(
+  onProgress?: (progress: ModelProgress) => void,
+): Promise<void> {
+  progressListener = onProgress;
   if (modelReady) return Promise.resolve();
   preloadPromise ??= new Promise((resolve, reject) => {
     pending.set(0, {
@@ -97,6 +123,7 @@ export function disposeWatermarkModel(): void {
   worker = undefined;
   modelReady = false;
   preloadPromise = undefined;
+  progressListener = undefined;
   rejectPending(new Error('修复模型已停止加载'));
 }
 
