@@ -1,0 +1,380 @@
+@import "../../tokens.less";
+
+// ============================================================
+// AppShell：侧栏 + 顶栏（仅本组件使用）
+// ============================================================
+
+.appFrame {
+  display: grid;
+  height: 100dvh;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.frameMain {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+// —— 左侧导航 ——
+.rail {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  padding: 18px 14px 14px;
+  border-right: 1px solid @rail-line;
+  background: @rail;
+}
+
+.railBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 7px;
+  color: @ink;
+  text-decoration: none;
+
+  &:hover .railMark {
+    background-position: 100% 100%;
+    transform: translateY(-1px);
+  }
+}
+
+.railMark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  color: @on-accent;
+  border-radius: 9px;
+  background: linear-gradient(145deg, @accent 0%, @accent-press 100%);
+  background-size: 180% 180%;
+  box-shadow: 0 8px 18px -10px fade(@accent, 90%);
+  transition:
+    transform 200ms @ease,
+    background-position 240ms @ease;
+}
+
+.railName {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+
+  small {
+    color: @faint;
+    font-family: @font-mono;
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+  }
+}
+
+.railNav {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-top: 4px;
+}
+
+.railLabel {
+  margin: 20px 8px 7px;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.railLink {
+  position: relative;
+  display: flex;
+  height: 37px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 2px;
+  padding: 0 9px;
+  color: @muted;
+  border: 1px solid transparent;
+  border-radius: @r-sm;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition:
+    background-color @dur @ease,
+    border-color @dur @ease,
+    color @dur @ease,
+    box-shadow @dur @ease;
+
+  svg {
+    flex: none;
+    color: @faint;
+    transition: color @dur @ease;
+  }
+
+  &:hover {
+    color: @ink;
+    background: @rail-hover;
+
+    svg {
+      color: @muted;
+    }
+  }
+
+  &[aria-current="page"] {
+    color: @ink;
+    border-color: @rail-line;
+    background: @rail-active;
+    box-shadow: @shadow-1;
+    font-weight: 600;
+
+    svg {
+      color: @accent;
+    }
+
+    &::before {
+      position: absolute;
+      top: 9px;
+      bottom: 9px;
+      left: -14px;
+      width: 2px;
+      border-radius: 0 2px 2px 0;
+      background: @accent;
+      content: "";
+    }
+  }
+}
+
+.railIndex {
+  width: 15px;
+  flex: none;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.railCell {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.railKind {
+  margin-left: auto;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.railFoot {
+  padding-top: 12px;
+  border-top: 1px solid @rail-line;
+}
+
+.railNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid @rail-line;
+  border-radius: @r-sm;
+  background: @surface;
+
+  svg {
+    margin-top: 1px;
+    flex: none;
+    color: @success;
+  }
+
+  b {
+    display: block;
+    color: @ink;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    margin-top: 1px;
+    color: @muted;
+    font-size: 9.5px;
+    line-height: 1.5;
+  }
+}
+
+.railVersion {
+  margin: 9px 2px 0;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+// —— 移动端顶栏（≤939 取代侧栏）——
+.mobileBar {
+  display: none;
+}
+
+@media (max-width: 1179px) {
+  .rail {
+    align-items: center;
+    padding: 16px 10px 12px;
+  }
+
+  .railBrand {
+    padding: 0;
+  }
+
+  .railName,
+  .railIndex,
+  .railKind,
+  .railCell {
+    display: none;
+  }
+
+  .railNav {
+    align-items: center;
+    width: 100%;
+    padding-top: 10px;
+  }
+
+  .railLabel {
+    width: 22px;
+    margin: 16px 0 8px;
+    border-top: 1px solid @rail-line;
+    font-size: 0;
+  }
+
+  .railLink {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+
+    &[aria-current="page"]::before {
+      left: -11px;
+    }
+  }
+
+  .railNote {
+    justify-content: center;
+    padding: 8px;
+
+    small,
+    b {
+      display: none;
+    }
+  }
+
+  .railVersion {
+    display: none;
+  }
+}
+
+@media (max-width: 939px) {
+  .appFrame {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .frameMain {
+    min-height: 100dvh;
+  }
+
+  .mobileBar {
+    position: sticky;
+    z-index: 40;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 11px 16px 10px;
+    border-bottom: 1px solid @line;
+    background: fade(@surface, 92%);
+    backdrop-filter: blur(12px);
+  }
+
+  .mobileTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .mobileBrand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: @ink;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .mobileMark {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    color: @on-accent;
+    border-radius: 7px;
+    background: linear-gradient(145deg, @accent 0%, @accent-press 100%);
+  }
+
+  .mobileNav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 1px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, black 0, black calc(100% - 24px), transparent 100%);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .mobileLink {
+    display: inline-flex;
+    height: 30px;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    color: @muted;
+    border: 1px solid @line;
+    border-radius: @r-pill;
+    background: @surface;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    &[aria-current="page"] {
+      color: @accent-strong;
+      border-color: fade(@accent, 28%);
+      background: @accent-wash;
+      font-weight: 600;
+    }
+  }
+}

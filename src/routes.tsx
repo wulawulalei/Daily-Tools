@@ -13,19 +13,19 @@ const LunarBirthdayPage = lazy(() => import('./pages/LunarBirthday'));
 
 export const toolRoutes: ToolRoute[] = [
   {
-    path: '/tools/ocr',
+    path: 'tools/ocr',
     element: <OcrPage />,
   },
   {
-    path: '/tools/watermark-remover',
+    path: 'tools/watermark-remover',
     element: <WatermarkRemoverPage />,
   },
   {
-    path: '/tools/github-image-host',
+    path: 'tools/github-image-host',
     element: <GithubImageHostPage />,
   },
   {
-    path: '/tools/lunar-birthday',
+    path: 'tools/lunar-birthday',
     element: <LunarBirthdayPage />,
   },
 ];
