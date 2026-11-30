@@ -1,74 +1,88 @@
 import { useEffect } from 'react';
-import { ArrowUpRight, Blocks, Grid2X2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageHeader from '../../components/PageHeader';
+import Chip from '../../components/Chip';
+import Page from '../../components/Page';
 import { tools } from '../../tools';
 import styles from './index.module.less';
 
+const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
 function HomePage() {
   useEffect(() => {
-    document.title = 'Daily Tools · 日常工具';
+    document.title = 'Daily Tools · 工作台';
   }, []);
 
+  const today = new Date();
+  const dateLabel = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(
+    today.getDate(),
+  ).padStart(2, '0')} ${WEEKDAYS[today.getDay()]}`;
+
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <Link className="brand" to="/" aria-label="Daily Tools 首页">
-          <span className="brand-mark">
-            <Blocks size={19} strokeWidth={1.9} />
-          </span>
-          <span>Daily Tools</span>
-          <span className="brand-tag">WORKBENCH</span>
-        </Link>
-        <span className={styles.toolCount}>
-          <Grid2X2 size={14} />
-          {tools.length} 个工具
-        </span>
-      </header>
+    <Page>
+      <PageHeader
+        index="00"
+        kind="OVERVIEW"
+        title="工作台"
+        description="四个日常小工具，默认在浏览器里完成；需要联网的环节都会明确提示。"
+        side={<Chip>{dateLabel}</Chip>}
+      />
 
-      <section className={styles.homeIntro}>
-        <p className="eyebrow">
-          <span>01</span> 日常工具
-        </p>
-        <h1>
-          选一个工具，
-          <br />
-          <em>马上</em>开始。
-        </h1>
-        <p>常用的小事，集中放在这里。工具默认在浏览器本地处理，需要联网时会明确提示。</p>
-      </section>
+      <div className={styles.homeBody}>
+        <section className={styles.toolPanel} aria-labelledby="tool-list-title">
+          <header className={styles.panelHead}>
+            <div>
+              <h2 id="tool-list-title">全部工具</h2>
+              <p>点击任意一行进入，也可以用导航随时切换</p>
+            </div>
+            <span className={styles.count}>{tools.length} 个</span>
+          </header>
 
-      <section className={styles.toolSection} aria-labelledby="tool-list-title">
-        <div className={styles.sectionHeading}>
-          <div>
-            <p className="section-label">TOOLS</p>
-            <h2 id="tool-list-title">工具列表</h2>
+          <div className={styles.toolList}>
+            {tools.map(({ id, path, name, label, description, icon: Icon, mode, detail }, index) => (
+              <Link className={styles.toolRow} key={id} to={path}>
+                <span className={styles.rowIndex}>{String(index + 1).padStart(2, '0')}</span>
+                <span className={styles.rowIcon}>
+                  <Icon size={20} strokeWidth={1.8} />
+                </span>
+                <span className={styles.rowBody}>
+                  <span className={styles.rowTitle}>
+                    {name}
+                    <em>{label}</em>
+                  </span>
+                  <span className={styles.rowDesc}>{description}</span>
+                  <span className={styles.rowDetail}>{detail}</span>
+                </span>
+                <span className={styles.rowMode} data-mode={mode}>
+                  <i />
+                  {mode === 'local' ? '本地处理' : '需联网'}
+                </span>
+                <span className={styles.rowGo}>
+                  <ArrowUpRight size={17} />
+                </span>
+              </Link>
+            ))}
           </div>
-          <span>持续更新</span>
-        </div>
+        </section>
 
-        <div className={styles.toolGrid}>
-          {tools.map(({ id, path, name, label, description, icon: Icon }) => (
-            <Link className={styles.toolCard} to={path} key={id}>
-              <span className={styles.toolIcon}>
-                <Icon size={24} strokeWidth={1.7} />
-              </span>
-              <span className={styles.toolTag}>{label}</span>
-              <h3>{name}</h3>
-              <p>{description}</p>
-              <span className={styles.toolOpen}>
-                打开工具
-                <ArrowUpRight size={17} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+        <section className={styles.notes} aria-labelledby="notes-title">
+          <div className={styles.notesHead}>
+            <p className={styles.sideLabel}>NOTES</p>
+            <h2 id="notes-title">使用说明</h2>
+          </div>
+          <ul>
+            <li>识别与修复模型首次使用需联网下载，之后走浏览器缓存。</li>
+            <li>刷新页面不会上传任何结果，图床链接只存在本机。</li>
+          </ul>
+        </section>
+      </div>
 
-      <footer className={styles.homeFooter}>
-        <span>DAILY TOOLS</span>
-        <span>本地优先 · 数据由你掌控</span>
+      <footer className={styles.homeFoot}>
+        <span>LOCAL FIRST · 图片与文字不上传服务器</span>
+        <span>V0.1 · {tools.length} TOOLS</span>
       </footer>
-    </main>
+    </Page>
   );
 }
 

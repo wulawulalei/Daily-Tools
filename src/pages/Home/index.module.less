@@ -1,184 +1,373 @@
-@ink: #252724;
-@muted: #777970;
-@line: #d9d8d0;
-@paper: #fbfaf6;
-@accent: #e76f3f;
-@accent-dark: #b84a25;
+@import "../../tokens.less";
 
-.homeIntro {
-  padding: 58px 0 54px;
-
-  > p:last-child {
-    width: min(540px, 100%);
-    margin: 22px 0 0;
-    color: @muted;
-    font-size: 13px;
-    line-height: 1.9;
-  }
+.homeBody {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px;
+  overflow-y: auto;
 }
 
-.toolCount {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: @muted;
-  font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-}
-
-.toolSection {
-  border-top: 1px solid @line;
-}
-
-.sectionHeading {
+// —— 工具列表 ——
+.toolPanel {
   display: flex;
-  align-items: flex-end;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid @line;
+  border-radius: @r-lg;
+  background: @surface;
+  box-shadow: @shadow-1;
+}
+
+.panelHead {
+  display: flex;
+  flex: none;
+  align-items: center;
   justify-content: space-between;
-  padding: 28px 0 22px;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid @line;
+  background: @surface-sunken;
 
   h2 {
-    margin: 0;
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-    font-size: 27px;
-    font-weight: 500;
-  }
-
-  > span {
-    color: @muted;
-    font-size: 11px;
-  }
-}
-
-.toolGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 318px);
-  gap: 14px;
-  padding-bottom: 54px;
-}
-
-.toolCard {
-  position: relative;
-  display: flex;
-  min-height: 238px;
-  flex-direction: column;
-  padding: 24px;
-  color: @ink;
-  border: 1px solid @line;
-  border-radius: 9px;
-  background: rgba(251, 250, 246, 0.78);
-  text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    background 160ms ease,
-    transform 160ms ease;
-
-  &:hover {
-    border-color: #bbb7ac;
-    background: @paper;
-    transform: translateY(-2px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid @accent;
-    outline-offset: 3px;
-  }
-
-  h3 {
-    margin: 25px 0 9px;
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-    font-size: 23px;
-    font-weight: 500;
+    color: @ink;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: -0.005em;
   }
 
   p {
-    max-width: 280px;
-    margin: 0;
+    margin: 3px 0 0;
     color: @muted;
-    font-size: 12px;
-    line-height: 1.75;
+    font-size: 11px;
+    line-height: 1.5;
   }
 }
 
-.toolIcon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  color: @accent-dark;
-  border-radius: 9px;
-  background: #f5dfd4;
+.count {
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
 }
 
-.toolTag {
-  position: absolute;
-  top: 26px;
-  right: 24px;
-  color: @muted;
-  font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 9px;
-  letter-spacing: 0.12em;
-}
-
-.toolOpen {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 5px;
-  margin-top: auto;
-  padding-top: 22px;
-  color: @accent-dark;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.homeFooter {
+.toolList {
   display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.toolRow {
+  position: relative;
+  display: grid;
+  min-height: clamp(88px, 10.5vh, 116px);
+  flex: 1;
+  grid-template-columns: 26px 40px minmax(0, 1fr) auto 28px;
   align-items: center;
-  justify-content: space-between;
-  padding-top: 19px;
-  color: @muted;
-  border-top: 1px solid @line;
-  font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 9px;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid @line;
+  text-decoration: none;
+  transition:
+    background-color @dur @ease,
+    padding-left @dur @ease;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &::before {
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 0;
+    width: 2px;
+    border-radius: 0 2px 2px 0;
+    background: @accent;
+    opacity: 0;
+    content: "";
+    transition: opacity @dur @ease;
+  }
+
+  &:hover {
+    padding-left: 24px;
+    background: @accent-wash;
+
+    &::before {
+      opacity: 1;
+    }
+
+    .rowIcon {
+      color: @accent-strong;
+      border-color: fade(@accent, 18%);
+      background: @accent-soft;
+    }
+
+    .rowGo {
+      color: @on-accent;
+      border-color: @accent-solid;
+      background: @accent-solid;
+    }
+  }
+}
+
+.rowIndex {
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 9.5px;
   letter-spacing: 0.04em;
 }
 
-@media (max-width: 600px) {
-  .toolCount {
-    font-size: 9px;
+.rowIcon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: @muted;
+  border: 1px solid @line;
+  border-radius: @r-sm;
+  background: @surface-sunken;
+  transition:
+    color @dur @ease,
+    border-color @dur @ease,
+    background-color @dur @ease;
+}
+
+.rowBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rowTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: @ink;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+
+  em {
+    padding: 2px 5px;
+    color: @faint;
+    border: 1px solid @line;
+    border-radius: 4px;
+    background: @surface;
+    font-family: @font-mono;
+    font-size: 8.5px;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    line-height: 1.3;
+  }
+}
+
+.rowDesc {
+  overflow: hidden;
+  color: @muted;
+  font-size: 11.5px;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowDetail {
+  overflow: hidden;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowMode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: @muted;
+  font-size: 10.5px;
+  white-space: nowrap;
+
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: @success;
+    box-shadow: 0 0 0 3px fade(@success, 12%);
   }
 
-  .homeIntro {
-    padding: 38px 0 34px;
+  &[data-mode="network"] {
+    color: @accent-strong;
+
+    i {
+      background: @accent;
+      box-shadow: 0 0 0 3px fade(@accent, 12%);
+    }
+  }
+}
+
+.rowGo {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: @faint;
+  border: 1px solid @line;
+  border-radius: 50%;
+  background: @surface;
+  transition:
+    color @dur @ease,
+    border-color @dur @ease,
+    background-color @dur @ease;
+}
+
+// —— 底部说明条 ——
+.notes {
+  display: grid;
+  flex: none;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  padding: 14px 20px;
+  border: 1px dashed @line-strong;
+  border-radius: @r-lg;
+  background: fade(@surface, 55%);
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .sectionHeading {
-    padding: 22px 0 17px;
+  li {
+    position: relative;
+    padding-left: 12px;
+    color: @muted;
+    font-size: 10.5px;
+    line-height: 1.65;
 
-    h2 {
-      font-size: 23px;
+    &::before {
+      position: absolute;
+      top: 7px;
+      left: 0;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: @line-strong;
+      content: "";
+    }
+  }
+}
+
+.notesHead {
+  .sideLabel {
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    color: @ink;
+    font-size: 12.5px;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    line-height: 1.4;
+  }
+}
+
+.sideLabel {
+  margin: 0 0 10px;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 939px) {
+  .homeBody {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .toolPanel {
+    flex: none;
+  }
+
+  .toolList {
+    flex: none;
+  }
+
+  .toolRow {
+    flex: none;
+  }
+
+  .notes {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .homeFoot {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .rowMode {
+    display: none;
+  }
+
+  .toolRow {
+    min-height: 0;
+    grid-template-columns: 40px minmax(0, 1fr) 24px;
+    padding: 14px 16px;
+
+    &:hover {
+      padding-left: 16px;
     }
   }
 
-  .toolGrid {
-    grid-template-columns: 1fr;
-    padding-bottom: 36px;
+  .rowIndex {
+    display: none;
   }
 
-  .toolCard {
-    min-height: 220px;
-    padding: 20px;
+  .rowDesc {
+    white-space: normal;
   }
 
-  .toolTag {
-    top: 22px;
-    right: 20px;
-  }
+  .notes {
+    padding: 14px 16px;
 
-  .homeFooter {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
+    ul {
+      grid-template-columns: 1fr;
+      gap: 3px;
+    }
   }
+}
+
+.homeFoot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 10px 2px 0;
+  border-top: 1px solid @line;
+  background: @canvas;
+  color: @faint;
+  font-family: @font-mono;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
 }

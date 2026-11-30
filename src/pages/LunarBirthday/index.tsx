@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Cake, CalendarDays, Sparkles, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Cake, CalendarDays, Sparkles, X } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
+import Chip from '../../components/Chip';
+import { Page, PageBody } from '../../components/Page';
 import {
   formatLunarDate,
   formatLunarDay,
@@ -222,38 +224,15 @@ function LunarBirthdayPage() {
   }
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <Link className="brand" to="/" aria-label="Daily Tools 首页">
-          <span className="brand-mark">
-            <Cake size={19} strokeWidth={1.9} />
-          </span>
-          <span>Daily Tools</span>
-          <span className="brand-tag">LUNAR BIRTHDAY</span>
-        </Link>
-        <Link className={styles.backLink} to="/" aria-label="返回全部工具">
-          <ArrowLeft size={14} />
-          <span>全部工具</span>
-        </Link>
-        <span className={styles.yearTag}>{today.getFullYear()} · 本地换算</span>
-      </header>
-
-      <section className={styles.intro}>
-        <div>
-          <p className="eyebrow">
-            <span>04</span> 农历生日
-          </p>
-          <h1>
-            生日，也可以
-            <br />
-            <em>按农历</em>记。
-          </h1>
-        </div>
-        <p className={styles.introCopy}>
-          选择阳历出生日期，立刻换算成农历生日，并列出今年和未来三年的对应公历日期。
-        </p>
-      </section>
-
+    <Page>
+      <PageHeader
+        index="04"
+        kind="CALENDAR · 农历换算"
+        title="农历生日"
+        description="选一个阳历生日，换算成农历，并列出今年和未来三年的对应日期。"
+        side={<Chip>{today.getFullYear()} · 本地换算</Chip>}
+      />
+      <PageBody>
       <section className={styles.workspace}>
         <aside className={styles.inputPanel}>
           <div className={styles.panelHead}>
@@ -302,6 +281,14 @@ function LunarBirthdayPage() {
                   {formatGregorian(birthday)}出生
                   {plan.birthLunar.isLeapMonth && <span> · 闰月</span>}
                 </p>
+              </div>
+            )}
+
+            {!plan && (
+              <div className={styles.identityGhost}>
+                <span className={styles.identityLabel}>你的农历生日</span>
+                <strong>— 年 — 月 — 日</strong>
+                <p>选择出生日期后自动换算</p>
               </div>
             )}
           </div>
@@ -456,7 +443,8 @@ function LunarBirthdayPage() {
           </section>
         </div>
       )}
-    </main>
+      </PageBody>
+    </Page>
   );
 }
 

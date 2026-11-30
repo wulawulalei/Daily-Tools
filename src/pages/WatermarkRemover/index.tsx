@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import {
   ArrowDownToLine,
-  ArrowLeft,
   Check,
-  Eraser,
   ImagePlus,
   LoaderCircle,
   RotateCcw,
@@ -14,7 +12,11 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import PageHeader from '../../components/PageHeader';
+import Button from '../../components/Button';
+import { Page, PageBody } from '../../components/Page';
+import SectionLabel from '../../components/SectionLabel';
+import StatusChip from '../../components/StatusChip';
 import {
   disposeWatermarkModel,
   preloadWatermarkModel,
@@ -272,58 +274,51 @@ function WatermarkRemoverPage() {
           : 'CDN 模型';
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <Link className="brand" to="/" aria-label="Daily Tools 首页">
-          <span className="brand-mark">
-            <Eraser size={19} strokeWidth={1.9} />
-          </span>
-          <span>Daily Tools</span>
-          <span className="brand-tag">LOCAL INPAINT</span>
-        </Link>
-        <Link className={styles.backLink} to="/" aria-label="返回全部工具">
-          <ArrowLeft size={14} />
-          <span>全部工具</span>
-        </Link>
-        <div
-          className={styles.engineStatus}
-          data-state={
-            processing
-              ? 'processing'
-              : modelLoading
-                ? 'loading'
-                : phase === 'result'
-                  ? 'done'
-                  : 'ready'
-          }
-          role="status"
-          aria-live="polite"
-        >
-          {modelLoading ? (
-            <LoaderCircle className={styles.spin} size={13} />
-          ) : (
-            <span className={styles.statusDot} />
-          )}
-          <span>{statusText}</span>
-        </div>
-      </header>
-
-      <section className={styles.intro}>
-        <div>
-          <p className="eyebrow">
-            <span>02</span> 浏览器即工作台
-          </p>
-          <h1>
-            涂掉水印，
-            <br />
-            <em>细节</em>交给模型。
-          </h1>
-        </div>
-        <p className={styles.introCopy}>
-          涂抹水印区域后，由浏览器内的 LaMa ONNX 模型重建画面；图片仅在本机处理。
-        </p>
-      </section>
-
+    <Page>
+      <PageHeader
+        index="02"
+        kind="INPAINT · 本地修复"
+        title="图片去水印"
+        description="涂抹水印区域，由浏览器内的 LaMa 模型重建画面，图片不会上传。"
+        side={
+          <>
+            <StatusChip
+              state={
+                processing
+                  ? 'processing'
+                  : modelLoading
+                    ? 'loading'
+                    : phase === 'result'
+                      ? 'done'
+                      : 'ready'
+              }
+              busy={modelLoading}
+              label={statusText}
+            />
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(event) => {
+                void useFile(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+            />
+            {sourceUrl && phase !== 'edit' && (
+              <Button variant="ghost" onClick={() => setPhase('edit')}>
+                <RotateCcw size={15} />
+                重新涂抹
+              </Button>
+            )}
+            <Button variant="primary" disabled={processing} onClick={() => inputRef.current?.click()}>
+              <Upload size={15} />
+              {sourceUrl ? '换一张图片' : '选择图片'}
+            </Button>
+          </>
+        }
+      />
+      <PageBody>
       <section className={styles.workspace}>
         <div
           className={classNames(styles.imagePanel, dragging && styles.isDragging)}
@@ -453,7 +448,7 @@ function WatermarkRemoverPage() {
         <aside className={styles.sidePanel}>
           <div className={styles.sideHead}>
             <div>
-              <p className="section-label">INPAINT</p>
+              <SectionLabel>INPAINT</SectionLabel>
               <h2>{phase === 'result' ? '修复结果' : '修复设置'}</h2>
             </div>
             {phase === 'result' && (
@@ -547,6 +542,15 @@ function WatermarkRemoverPage() {
                   <Trash2 size={15} />
                   清除涂抹
                 </button>
+                <div className={styles.sideGuide}>
+                  <p>操作顺序</p>
+                  <ol>
+                    <li>涂抹覆盖水印区域，略大于水印边缘</li>
+                    <li>点击下方按钮，等待模型重建画面</li>
+                    <li>切换结果与原图对比后下载 PNG</li>
+                  </ol>
+                </div>
+
                 <div className={styles.modelNote}>
                   {modelLoading ? (
                     <LoaderCircle className={styles.spin} size={17} />
@@ -582,43 +586,6 @@ function WatermarkRemoverPage() {
         </aside>
       </section>
 
-      <footer className={styles.bottomBar}>
-        <div className={styles.uploadGroup}>
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(event) => {
-              void useFile(event.target.files?.[0]);
-              event.target.value = '';
-            }}
-          />
-          <button
-            type="button"
-            className={styles.secondaryButton}
-            disabled={processing}
-            onClick={() => inputRef.current?.click()}
-          >
-            <Upload size={17} />
-            {sourceUrl ? '换一张图片' : '选择图片'}
-          </button>
-          {sourceUrl && phase !== 'edit' && (
-            <button
-              type="button"
-              className={styles.secondaryButton}
-              onClick={() => setPhase('edit')}
-            >
-              <RotateCcw size={16} />
-              重新涂抹
-            </button>
-          )}
-        </div>
-        <p>
-          <Sparkles size={15} />
-          LaMa · ONNX · 100% LOCAL
-        </p>
-      </footer>
 
       {error && (
         <button
@@ -631,7 +598,8 @@ function WatermarkRemoverPage() {
           {error}
         </button>
       )}
-    </main>
+      </PageBody>
+    </Page>
   );
 }
 

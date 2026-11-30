@@ -1,62 +1,15 @@
-@ink: #252724;
-@muted: #777970;
-@line: #d9d8d0;
-@paper: #fbfaf6;
-@accent: #e76f3f;
-@accent-dark: #b84a25;
-@soft: #eceae3;
-
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 7px 9px;
-  color: @muted;
-  border-radius: 7px;
-  text-decoration: none;
-  font-size: 11px;
-
-  &:hover {
-    color: @ink;
-    background: @soft;
-  }
-}
-
-.yearTag {
-  margin-left: 16px;
-  color: @muted;
-  font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
-.intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 48px;
-  padding: 48px 0 42px;
-}
-
-.introCopy {
-  width: min(360px, 35%);
-  margin: 0 0 5px;
-  color: @muted;
-  font-size: 13px;
-  line-height: 1.9;
-}
+@import "../../tokens.less";
 
 .workspace {
   display: grid;
+  flex: 1;
   grid-template-columns: 330px minmax(0, 1fr);
-  min-height: 520px;
+  min-height: 420px;
   overflow: hidden;
   border: 1px solid @line;
-  border-radius: 13px;
-  background: rgba(251, 250, 246, 0.72);
-  box-shadow: 0 20px 55px rgba(60, 56, 44, 0.07);
+  border-radius: @r-lg;
+  background: @surface;
+  box-shadow: @shadow-2;
 }
 
 .inputPanel,
@@ -70,6 +23,30 @@
   border-right: 1px solid @line;
 }
 
+.identityGhost {
+  margin-top: auto;
+  padding-top: 26px;
+  border-top: 1px dashed @line-strong;
+
+  strong {
+    display: block;
+    margin-top: 10px;
+    color: @faint;
+    font-family: @font-sans;
+    font-size: 23px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+
+  p {
+    margin: 7px 0 0;
+    color: @faint;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+}
+
 .panelHead {
   display: flex;
   min-height: 68px;
@@ -77,6 +54,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 22px;
+  background: @surface-sunken;
   border-bottom: 1px solid @line;
 }
 
@@ -88,13 +66,13 @@
   font-weight: 600;
 
   svg {
-    color: @accent-dark;
+    color: @accent-strong;
   }
 }
 
 .panelMeta {
   color: @muted;
-  font-family: "SFMono-Regular", Consolas, monospace;
+  font-family: @font-mono;
   font-size: 9px;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -125,8 +103,8 @@
   overflow: hidden;
   color: @ink;
   border: 1px solid @line;
-  border-radius: 10px;
-  background: #f7f5ef;
+  border-radius: @r-lg;
+  background: @surface-sunken;
   text-align: left;
   transition:
     border-color 160ms ease,
@@ -134,14 +112,14 @@
     box-shadow 160ms ease;
 
   &:hover {
-    border-color: #bbb7ac;
-    background: #fff;
+    border-color: fade(@accent, 45%);
+    background: @surface-raised;
   }
 
   &:focus-visible {
     outline: none;
     border-color: @accent;
-    box-shadow: 0 0 0 3px rgba(231, 111, 63, 0.12);
+    box-shadow: 0 0 0 3px fade(@accent, 12%);
   }
 }
 
@@ -152,12 +130,13 @@
   align-items: baseline;
   gap: 4px;
   padding: 0 12px;
-  border-right: 1px solid #e6e3da;
+  border-right: 1px solid @line;
 
   b {
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-family: @font-sans;
+    letter-spacing: -0.01em;
     font-size: 20px;
-    font-weight: 500;
+    font-weight: 650;
     line-height: 58px;
   }
 
@@ -168,15 +147,15 @@
 
   &.isPlaceholder b,
   &.isPlaceholder small {
-    color: #aaa89f;
+    color: @faint;
   }
 }
 
 .triggerIcon {
   display: grid;
   place-items: center;
-  color: @accent-dark;
-  background: rgba(245, 223, 212, 0.45);
+  color: @accent-strong;
+  background: fade(@accent-soft, 45%);
 }
 
 .inputHint {
@@ -192,14 +171,15 @@
 .identityCard {
   margin-top: auto;
   padding-top: 28px;
-  border-top: 1px solid #e6e3da;
+  border-top: 1px solid @line;
 
   strong {
     display: block;
     margin-top: 10px;
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-family: @font-sans;
+    letter-spacing: -0.01em;
     font-size: 25px;
-    font-weight: 500;
+    font-weight: 650;
     line-height: 1.4;
   }
 
@@ -210,7 +190,7 @@
     line-height: 1.6;
 
     span {
-      color: @accent-dark;
+      color: @accent-strong;
     }
   }
 }
@@ -238,7 +218,7 @@
   align-items: center;
   min-height: 112px;
   padding: 20px 24px;
-  border-bottom: 1px solid #e6e3da;
+  border-bottom: 1px solid @line;
   transition: background 160ms ease;
 
   &:last-child {
@@ -246,12 +226,12 @@
   }
 
   &.isNext {
-    background: rgba(245, 223, 212, 0.32);
+    background: fade(@accent-soft, 34%);
     box-shadow: inset 3px 0 0 @accent;
   }
 
   &.isToday {
-    background: rgba(245, 223, 212, 0.62);
+    background: fade(@accent-soft, 62%);
   }
 }
 
@@ -262,15 +242,16 @@
 
   span {
     color: @muted;
-    font-family: "SFMono-Regular", Consolas, monospace;
+    font-family: @font-mono;
     font-size: 9px;
     letter-spacing: 0.08em;
   }
 
   strong {
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-family: @font-sans;
+    letter-spacing: -0.01em;
     font-size: 30px;
-    font-weight: 500;
+    font-weight: 650;
     letter-spacing: -0.02em;
     line-height: 1;
   }
@@ -297,8 +278,10 @@
 
 .lunarLine {
   margin: 7px 0 0;
-  color: @accent-dark;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  color: @accent-strong;
+  font-family: @font-sans;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   font-size: 19px;
 }
 
@@ -332,7 +315,7 @@
 
 .isNext .status strong,
 .isToday .status strong {
-  color: @accent-dark;
+  color: @accent-strong;
 }
 
 .emptyState {
@@ -346,9 +329,10 @@
 
   strong {
     margin-top: 17px;
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-family: @font-sans;
+    letter-spacing: -0.01em;
     font-size: 24px;
-    font-weight: 500;
+    font-weight: 650;
   }
 
   p {
@@ -365,9 +349,9 @@
   width: 50px;
   height: 50px;
   place-items: center;
-  color: @accent-dark;
-  border-radius: 12px;
-  background: #f5dfd4;
+  color: @accent-strong;
+  border-radius: @r-lg;
+  background: @accent-soft;
 }
 
 .pageFoot {
@@ -381,7 +365,7 @@
   line-height: 1.6;
 
   span:first-child {
-    font-family: "SFMono-Regular", Consolas, monospace;
+    font-family: @font-mono;
     letter-spacing: 0.05em;
   }
 }
@@ -393,7 +377,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(27, 28, 25, 0.38);
+  background: fade(@ink, 38%);
   backdrop-filter: blur(4px);
   animation: fadeIn 180ms ease both;
 }
@@ -401,9 +385,9 @@
 .dateSheet {
   width: min(100%, 430px);
   padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 22px 22px 0 0;
-  background: @paper;
-  box-shadow: 0 -18px 55px rgba(40, 35, 26, 0.17);
+  border-radius: @r-lg @r-lg 0 0;
+  background: @surface;
+  box-shadow: 0 -22px 64px -26px fade(@ink, 32%);
   animation: slideUp 220ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
 }
 
@@ -412,8 +396,8 @@
   width: 34px;
   height: 4px;
   margin: 0 auto 14px;
-  border-radius: 99px;
-  background: #d8d4c9;
+  border-radius: @r-pill;
+  background: @line-strong;
 }
 
 .sheetHead {
@@ -435,9 +419,10 @@
   }
 
   strong {
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-family: @font-sans;
+    letter-spacing: -0.01em;
     font-size: 22px;
-    font-weight: 500;
+    font-weight: 650;
   }
 }
 
@@ -455,7 +440,7 @@
 
   &:hover {
     color: @ink;
-    background: @soft;
+    background: @surface-sunken;
   }
 }
 
@@ -464,16 +449,16 @@
   grid-template-columns: 1.25fr 1fr 1fr;
   margin-top: 14px;
   overflow: hidden;
-  border: 1px solid #e6e3da;
-  border-radius: 12px;
-  background: #f7f5ef;
+  border: 1px solid @line;
+  border-radius: @r-lg;
+  background: @surface-sunken;
 }
 
 .wheelColumn {
   min-width: 0;
 
   & + & {
-    border-left: 1px solid #e6e3da;
+    border-left: 1px solid @line;
   }
 }
 
@@ -498,9 +483,9 @@
   right: 0;
   left: 0;
   height: 42px;
-  border-top: 1px solid rgba(184, 74, 37, 0.16);
-  border-bottom: 1px solid rgba(184, 74, 37, 0.16);
-  background: rgba(245, 223, 212, 0.46);
+  border-top: 1px solid fade(@accent-strong, 16%);
+  border-bottom: 1px solid fade(@accent-strong, 16%);
+  background: fade(@accent-soft, 46%);
   pointer-events: none;
 }
 
@@ -516,12 +501,12 @@
 
 .wheelFadeTop {
   top: 0;
-  background: linear-gradient(#f7f5ef, rgba(247, 245, 239, 0));
+  background: linear-gradient(@surface-sunken, fade(@surface-sunken, 0%));
 }
 
 .wheelFadeBottom {
   bottom: 0;
-  background: linear-gradient(rgba(247, 245, 239, 0), #f7f5ef);
+  background: linear-gradient(fade(@surface-sunken, 0%), @surface-sunken);
 }
 
 .wheelViewport {
@@ -562,7 +547,9 @@
 
   &.isActive {
     color: @ink;
-    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-family: @font-sans;
+    font-weight: 650;
+    letter-spacing: -0.01em;
     font-size: 20px;
     font-weight: 600;
   }
@@ -582,7 +569,7 @@
   line-height: 1.5;
 
   &[data-invalid="true"] {
-    color: #a84b3d;
+    color: @danger;
   }
 }
 
@@ -597,22 +584,24 @@
     padding: 0 15px;
     color: @ink;
     border: 1px solid @line;
-    border-radius: 9px;
+    border-radius: @r-lg;
     background: transparent;
     font-size: 12px;
 
     &:hover:not(:disabled) {
-      background: @soft;
+      background: @surface-sunken;
     }
   }
 
   .confirmButton {
-    color: @paper;
-    border-color: @ink;
-    background: @ink;
+    color: @surface-raised;
+    border-color: @accent-solid;
+    background: @accent-solid;
+    box-shadow: 0 10px 20px -12px fade(@accent-solid, 85%);
 
     &:hover:not(:disabled) {
-      background: #3a3e37;
+      border-color: @accent-press;
+      background: @accent-press;
     }
 
     &:disabled {
@@ -635,11 +624,9 @@
 }
 
 @media (max-width: 940px) {
-  .intro {
-    padding: 36px 0 30px;
-  }
 
   .workspace {
+    flex: none;
     grid-template-columns: 1fr;
   }
 
@@ -662,20 +649,6 @@
 }
 
 @media (max-width: 600px) {
-  .yearTag {
-    display: none;
-  }
-
-  .intro {
-    display: block;
-    padding: 30px 0 25px;
-  }
-
-  .introCopy {
-    width: auto;
-    margin-top: 18px;
-    font-size: 12px;
-  }
 
   .panelHead {
     padding: 0 16px;
@@ -747,7 +720,7 @@
   }
 
   .dateSheet {
-    border-radius: 20px;
+    border-radius: @r-lg;
     padding-bottom: 20px;
   }
 }

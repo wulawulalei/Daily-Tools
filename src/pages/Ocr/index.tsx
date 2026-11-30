@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
-  ArrowLeft,
   Check,
   Clipboard,
   Copy,
@@ -11,11 +10,14 @@ import {
   Maximize2,
   RotateCcw,
   ScanLine,
-  Sparkles,
   Upload,
   X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import PageHeader from '../../components/PageHeader';
+import Button from '../../components/Button';
+import { Page, PageBody } from '../../components/Page';
+import SectionLabel from '../../components/SectionLabel';
+import StatusChip from '../../components/StatusChip';
 import { prepareOcr, scanImage } from './ocr';
 import type { ScanResult } from './ocr';
 import styles from './index.module.less';
@@ -181,6 +183,15 @@ function OcrPage() {
     URL.revokeObjectURL(url);
   }
 
+  const statusLabel =
+    status === 'loading'
+      ? '模型加载中'
+      : status === 'error'
+        ? '引擎异常'
+        : status === 'scanning'
+          ? '正在识别'
+          : '浏览器识别';
+
   const isBusy = status === 'loading' || status === 'scanning';
   const resultText = lines.join('\n');
   const resultHeading = lines.length ? (
@@ -198,53 +209,44 @@ function OcrPage() {
   );
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <Link
-          className="brand"
-          to="/"
-          aria-label="Daily Tools 首页"
-        >
-          <span className="brand-mark">
-            <ScanLine size={19} strokeWidth={1.9} />
-          </span>
-          <span>Daily Tools</span>
-          <span className="brand-tag">LOCAL OCR</span>
-        </Link>
-        <Link className={styles.backLink} to="/" aria-label="返回全部工具">
-          <ArrowLeft size={14} />
-          <span>全部工具</span>
-        </Link>
-        <div className={styles.engineStatus} data-state={status}>
-          <span className={styles.statusDot} />
-          <span>
-            {status === 'loading'
-              ? '模型加载中'
-              : status === 'error'
-                ? '引擎异常'
-                : status === 'scanning'
-                  ? '正在识别'
-                : '浏览器识别'}
-          </span>
-        </div>
-      </header>
-
-      <section className={styles.intro}>
-        <div>
-          <p className="eyebrow">
-            <span>01</span> 浏览器即工作台
-          </p>
-          <h1>
-            图片留在手里，
-            <br />
-            <em>文字</em>现在出来。
-          </h1>
-        </div>
-        <p className={styles.introCopy}>
-          PaddleOCR 模型首次使用从 CDN 加载，图片仅在浏览器内识别，不进行上传。
-        </p>
-      </section>
-
+    <Page>
+      <PageHeader
+        index="01"
+        kind="OCR · 浏览器识别"
+        title="文字识别"
+        description="从图片中提取文字，支持框选查看、逐行复制与导出。"
+        side={
+          <>
+            <StatusChip state={status} busy={status === 'loading'} label={statusLabel} />
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(event) => useFile(event.target.files?.[0])}
+            />
+            <Button
+              variant="ghost"
+              disabled={status === 'loading'}
+              onClick={() => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.capture = 'environment';
+                input.onchange = () => useFile(input.files?.[0]);
+                input.click();
+              }}
+            >
+              拍照识别
+            </Button>
+            <Button variant="primary" disabled={status === 'loading'} onClick={() => inputRef.current?.click()}>
+              <Upload size={15} />
+              选择图片
+            </Button>
+          </>
+        }
+      />
+      <PageBody>
       <section className={styles.workspace}>
         <div
           className={classNames(styles.imagePanel, dragging && styles.isDragging)}
@@ -406,7 +408,7 @@ function OcrPage() {
         <aside className={styles.resultPanel}>
           <div className={styles.resultHead}>
             <div>
-              <p className="section-label">识别结果</p>
+              <SectionLabel>识别结果</SectionLabel>
               <h2>{resultHeading}</h2>
             </div>
             <div className={styles.resultActions}>
@@ -512,45 +514,6 @@ function OcrPage() {
         </aside>
       </section>
 
-      <footer className={styles.bottomBar}>
-        <div className={styles.uploadGroup}>
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(event) => useFile(event.target.files?.[0])}
-          />
-          <button
-            type="button"
-            className={styles.primaryButton}
-            disabled={status === 'loading'}
-            onClick={() => inputRef.current?.click()}
-          >
-            <Upload size={18} />
-            选择图片
-          </button>
-          <button
-            type="button"
-            className={styles.cameraButton}
-            disabled={status === 'loading'}
-            onClick={() => {
-              const input = document.createElement('input');
-              input.type = 'file';
-              input.accept = 'image/*';
-              input.capture = 'environment';
-              input.onchange = () => useFile(input.files?.[0]);
-              input.click();
-            }}
-          >
-            拍照识别
-          </button>
-        </div>
-        <p>
-          <Sparkles size={15} />
-          PaddleOCR · PP-OCRv6
-        </p>
-      </footer>
 
       {error && (
         <button
@@ -563,7 +526,8 @@ function OcrPage() {
           {error}
         </button>
       )}
-    </main>
+      </PageBody>
+    </Page>
   );
 }
 

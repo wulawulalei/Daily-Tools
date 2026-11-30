@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   Check,
   ExternalLink,
   Eye,
@@ -18,7 +17,10 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import PageHeader from '../../components/PageHeader';
+import { Page, PageBody } from '../../components/Page';
+import SectionLabel from '../../components/SectionLabel';
+import StatusChip from '../../components/StatusChip';
 import {
   MAX_IMAGE_SIZE,
   normalizeFolder,
@@ -378,51 +380,17 @@ function GithubImageHostPage() {
             : '配置已就绪';
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <Link className="brand" to="/" aria-label="Daily Tools 首页">
-          <span className="brand-mark">
-            <Images size={19} strokeWidth={1.9} />
-          </span>
-          <span>Daily Tools</span>
-          <span className="brand-tag">GITHUB IMAGE HOST</span>
-        </Link>
-        <Link className={styles.backLink} to="/" aria-label="返回全部工具">
-          <ArrowLeft size={14} />
-          <span>全部工具</span>
-        </Link>
-        <div
-          className={styles.engineStatus}
-          data-state={statusState}
-          role="status"
-          aria-live="polite"
-        >
-          {uploading ? (
-            <LoaderCircle className={styles.spin} size={13} />
-          ) : (
-            <span className={styles.statusDot} />
-          )}
-          <span>{statusText}</span>
-        </div>
-      </header>
-
-      <section className={styles.intro}>
-        <div>
-          <p className="eyebrow">
-            <span>03</span> GitHub 图床
-          </p>
-          <h1>
-            图片放进仓库，
-            <br />
-            <em>链接</em>马上可用。
-          </h1>
-        </div>
-        <p className={styles.introCopy}>
-          图片通过 GitHub Contents API 写入公开仓库，可生成 Raw、jsDelivr
-          和 Markdown 链接。Token 仅保存在当前标签页。
-        </p>
-      </section>
-
+    <Page>
+      <PageHeader
+        index="03"
+        kind="REMOTE · GitHub API"
+        title="GitHub 图床"
+        description="图片写入公开仓库，批量生成 Raw / CDN / Markdown 链接。"
+        side={
+          <StatusChip state={statusState} busy={uploading} label={statusText} />
+        }
+      />
+      <PageBody className={styles.pageBody}>
       <section className={styles.workspace}>
         <div className={styles.uploadPanel}>
           <div className={styles.panelHead}>
@@ -593,7 +561,7 @@ function GithubImageHostPage() {
         <aside className={styles.configPanel}>
           <div className={styles.sideHead}>
             <div>
-              <p className="section-label">DESTINATION</p>
+              <SectionLabel>DESTINATION</SectionLabel>
               <h2>仓库配置</h2>
             </div>
             <Settings2 size={19} strokeWidth={1.7} />
@@ -844,13 +812,6 @@ function GithubImageHostPage() {
         )}
       </section>
 
-      <footer className={styles.bottomBar}>
-        <p>
-          <FileImage size={15} />
-          GITHUB CONTENTS API
-        </p>
-        <p>公开仓库 · 单张 ≤ 100 MB · TOKEN 仅当前标签页</p>
-      </footer>
 
       {deleteTarget && (
         <div
@@ -923,7 +884,8 @@ function GithubImageHostPage() {
           链接已复制
         </div>
       )}
-    </main>
+      </PageBody>
+    </Page>
   );
 }
 
