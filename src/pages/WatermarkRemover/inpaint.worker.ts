@@ -1,8 +1,16 @@
 import * as ort from 'onnxruntime-web/wasm';
 
-const MODEL_URL =
-  'https://huggingface.co/Carve/LaMa-ONNX/resolve/c3c0c9e468934d62e79c329e35d82dd09ff8c444/lama_fp32.onnx';
+// 模型托管在 HuggingFace，国内直连 huggingface.co 常被重置（ERR_CONNECTION_CLOSED），
+// 所以优先走 hf-mirror 镜像，失败再回源。两处路径与 revision 完全一致。
+const MODEL_REVISION = 'c3c0c9e468934d62e79c329e35d82dd09ff8c444';
+const MODEL_PATH = `Carve/LaMa-ONNX/resolve/${MODEL_REVISION}/lama_fp32.onnx`;
+const MODEL_SOURCES = [
+  `https://hf-mirror.com/${MODEL_PATH}`,
+  `https://huggingface.co/${MODEL_PATH}`,
+];
 const MODEL_SIZE = 512;
+// 只限制拿到响应头的耗时；拿到后 body 下载不限时，198MB 慢网络也要能下完
+const HEADER_TIMEOUT = 20_000;
 
 type WorkerRequest = {
   requestId: number;
@@ -25,12 +33,34 @@ const workerScope = globalThis as unknown as {
   postMessage(message: WorkerResponse, transfer?: Transferable[]): void;
 };
 
+async function fetchModel(): Promise<Uint8Array> {
+  const failures: string[] = [];
+  for (const url of MODEL_SOURCES) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), HEADER_TIMEOUT);
+    try {
+      let response: Response;
+      try {
+        response = await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return new Uint8Array(await response.arrayBuffer());
+    } catch (error) {
+      failures.push(
+        `${new URL(url).host}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+  console.warn('[inpaint] 模型下载全部失败', failures);
+  throw new Error('修复模型下载失败（镜像与源站均不可用），请检查网络后重试');
+}
+
 function getSession(): Promise<ort.InferenceSession> {
   sessionPromise ??= (async () => {
     ort.env.wasm.numThreads = 1;
-    const response = await fetch(MODEL_URL);
-    if (!response.ok) throw new Error('修复模型加载失败，请刷新页面重试');
-    const model = new Uint8Array(await response.arrayBuffer());
+    const model = await fetchModel();
     return ort.InferenceSession.create(model, {
       executionProviders: ['wasm'],
       graphOptimizationLevel: 'all',
