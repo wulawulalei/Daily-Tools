@@ -10,6 +10,7 @@ const OcrPage = lazy(() => import('./pages/Ocr'));
 const WatermarkRemoverPage = lazy(() => import('./pages/WatermarkRemover'));
 const GithubImageHostPage = lazy(() => import('./pages/GithubImageHost'));
 const LunarBirthdayPage = lazy(() => import('./pages/LunarBirthday'));
+const TravelVlogPage = lazy(() => import('./pages/TravelVlog'));
 
 export const toolRoutes: ToolRoute[] = [
   {
@@ -27,5 +28,9 @@ export const toolRoutes: ToolRoute[] = [
   {
     path: 'tools/lunar-birthday',
     element: <LunarBirthdayPage />,
+  },
+  {
+    path: 'tools/travel-vlog',
+    element: <TravelVlogPage />,
   },
 ];

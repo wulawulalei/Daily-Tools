@@ -1,4 +1,4 @@
-import { Cake, Eraser, Images, ScanLine } from 'lucide-react';
+import { Cake, Eraser, Images, MapPinned, ScanLine } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export type Tool = {
@@ -52,5 +52,15 @@ export const tools: Tool[] = [
     icon: Cake,
     mode: 'local',
     detail: '未来四年对照，自动处理闰月',
+  },
+  {
+    id: 'travel-vlog',
+    path: '/tools/travel-vlog',
+    name: '旅行 Vlog',
+    label: 'MAP VLOG',
+    description: '照片按 GPS 排成机位，沿真实道路走、到站拍照，里程累加，出竖屏短片。',
+    icon: MapPinned,
+    mode: 'local',
+    detail: '高德瓦片底图 · 本地合成配乐 · 导出 MP4',
   },
 ];

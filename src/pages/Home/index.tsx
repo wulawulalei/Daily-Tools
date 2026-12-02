@@ -25,7 +25,7 @@ function HomePage() {
         index="00"
         kind="OVERVIEW"
         title="工作台"
-        description="四个日常小工具，默认在浏览器里完成；需要联网的环节都会明确提示。"
+        description="五个日常小工具，默认在浏览器里完成；需要联网的环节都会明确提示。"
         side={<Chip>{dateLabel}</Chip>}
       />
 
